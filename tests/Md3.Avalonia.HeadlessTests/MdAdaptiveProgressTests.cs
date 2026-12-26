@@ -35,7 +35,7 @@ public sealed class MdAdaptiveProgressTests
             Assert.Empty(control.GetVisualDescendants().OfType<MdCircularProgressIndicator>());
             control.IsIndeterminate = false;
             Refresh(window);
-            Assert.False(activity.IsAnimating);
+            Assert.False(activity.IsAnimationRunning);
             Assert.Empty(control.GetVisualDescendants().OfType<MdCupertinoActivityIndicator>());
             var ring = Assert.Single(control.GetVisualDescendants().OfType<MdCircularProgressIndicator>());
             Assert.False(ring.IsIndeterminate);
@@ -65,28 +65,28 @@ public sealed class MdAdaptiveProgressTests
         try
         {
             var activity = Assert.Single(control.GetVisualDescendants().OfType<MdCupertinoActivityIndicator>());
-            Assert.True(activity.IsAnimating);
+            Assert.True(activity.IsAnimationRunning);
             var phase = activity.Phase;
             activity.Advance(TimeSpan.FromMilliseconds(200));
             Assert.NotEqual(phase, activity.Phase);
             container.IsVisible = false;
-            Assert.False(activity.IsAnimating);
+            Assert.False(activity.IsAnimationRunning);
             container.IsVisible = true;
-            Assert.True(activity.IsAnimating);
+            Assert.True(activity.IsAnimationRunning);
             MdMotion.SetScheme(container, MdMotionScheme.Reduced);
-            Assert.False(activity.IsAnimating);
+            Assert.False(activity.IsAnimationRunning);
             phase = activity.Phase;
             activity.Advance(TimeSpan.FromSeconds(1));
             Assert.Equal(phase, activity.Phase);
             MdMotion.SetScheme(container, MdMotionScheme.None);
-            Assert.False(activity.IsAnimating);
+            Assert.False(activity.IsAnimationRunning);
             MdMotion.SetScheme(container, MdMotionScheme.Expressive);
-            Assert.True(activity.IsAnimating);
+            Assert.True(activity.IsAnimationRunning);
             container.Child = null;
-            Assert.False(activity.IsAnimating);
+            Assert.False(activity.IsAnimationRunning);
             container.Child = control;
             Refresh(window);
-            Assert.True(Assert.Single(control.GetVisualDescendants().OfType<MdCupertinoActivityIndicator>()).IsAnimating);
+            Assert.True(Assert.Single(control.GetVisualDescendants().OfType<MdCupertinoActivityIndicator>()).IsAnimationRunning);
         }
         finally { window.Close(); }
     }

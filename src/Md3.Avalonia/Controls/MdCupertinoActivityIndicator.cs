@@ -125,7 +125,7 @@ internal sealed class MdCupertinoActivityIndicator : Control
     }
 
     internal int Phase => (int)_framePosition;
-    internal bool IsAnimating => _timer.IsEnabled;
+    internal bool IsAnimationRunning => _timer.IsEnabled;
     internal void Advance(TimeSpan elapsed)
     {
         if (!_timer.IsEnabled || elapsed <= TimeSpan.Zero) return;
