@@ -11,7 +11,7 @@
     <Setter Property="StateLayerBrush" Value="{DynamicResource Md.Sys.Color.OnSurface.Brush}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="md:MdToggleButton">
-        <Grid MinHeight="48">
+        <Grid MinHeight="{StaticResource Md.Comp.Control.MinHeight}">
           <Border x:Name="PART_Container" Height="{TemplateBinding ContainerHeight}"
                   HorizontalAlignment="Stretch" VerticalAlignment="Center"
                   Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"

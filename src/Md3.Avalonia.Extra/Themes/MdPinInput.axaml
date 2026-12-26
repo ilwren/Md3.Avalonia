@@ -8,7 +8,7 @@
     <Setter Property="Focusable" Value="True" />
     <Setter Property="Template">
       <ControlTemplate TargetType="eco:MdPinInput">
-        <Grid MinHeight="48">
+        <Grid MinHeight="{StaticResource Md.Comp.Control.MinHeight}">
           <md:MdScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
             <ItemsControl Theme="{StaticResource EcoItemsHostTheme}" ItemsSource="{TemplateBinding Cells}" HorizontalAlignment="Left">
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>

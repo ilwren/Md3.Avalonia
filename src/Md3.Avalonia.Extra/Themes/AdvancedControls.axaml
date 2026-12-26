@@ -139,7 +139,7 @@
                   ColumnDefinitions="Auto,*,Auto,Auto"
                   Background="Transparent"
                   Cursor="SizeAll"
-                  MinHeight="48">
+                  MinHeight="{StaticResource Md.Comp.Control.MinHeight}">
               <md:MdSymbolPresenter Grid.Column="0"
                                     Content="{TemplateBinding HeaderIcon}"
                                     VerticalAlignment="Center"
@@ -298,7 +298,7 @@
                        Background="Transparent">
                 <ListBox.ItemTemplate>
                   <DataTemplate x:DataType="eco:MdCommandItem">
-                    <Grid ColumnDefinitions="*,Auto" MinHeight="48" IsEnabled="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}">
+                    <Grid ColumnDefinitions="*,Auto" MinHeight="{StaticResource Md.Comp.Control.MinHeight}" IsEnabled="{Binding IsEnabled}" AutomationProperties.Name="{Binding Title}">
                       <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{Binding Title}" FontWeight="Medium" />
                         <TextBlock Text="{Binding Description}" FontSize="{DynamicResource Md.Sys.TypeScale.BodySmall.Size}" Opacity=".72" />

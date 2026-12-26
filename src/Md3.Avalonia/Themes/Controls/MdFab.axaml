@@ -73,7 +73,7 @@
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Template">
       <ControlTemplate TargetType="md:MdExtendedFloatingActionButton">
-        <Grid MinHeight="48" Background="Transparent">
+        <Grid MinHeight="{StaticResource Md.Comp.Control.MinHeight}" Background="Transparent">
           <Border x:Name="PART_Container"
                   Height="{TemplateBinding ContainerHeight}"
                   HorizontalAlignment="Stretch"

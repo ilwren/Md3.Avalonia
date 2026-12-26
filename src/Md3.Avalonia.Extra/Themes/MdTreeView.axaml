@@ -56,7 +56,7 @@
     <Setter Property="ItemsPanel"><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></Setter>
     <Setter Property="ItemTemplate">
       <DataTemplate x:DataType="eco:MdTreeRow">
-        <Grid Margin="{Binding Indentation}" ColumnDefinitions="40,*" MinHeight="48">
+        <Grid Margin="{Binding Indentation}" ColumnDefinitions="40,*" MinHeight="{StaticResource Md.Comp.Control.MinHeight}">
           <!-- The guide marks the parent indentation lane; it must never run through the current toggle glyph. -->
           <Border IsVisible="{Binding ShowGuide}" Width="1" Height="48" Margin="-12,0,0,0"
                   HorizontalAlignment="Left" IsHitTestVisible="False"

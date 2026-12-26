@@ -72,7 +72,7 @@
                            Text="{TemplateBinding PageLabel}" />
                 <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="{DynamicResource Md.Sys.TypeScale.BodySmall.Size}"
                            Foreground="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" Text="{TemplateBinding RowsPerPageLabel}" />
-                <md:MdComboBox Grid.Column="2" MinWidth="84" MinHeight="48" ItemsSource="{TemplateBinding AvailableRowsPerPage}"
+                <md:MdComboBox Grid.Column="2" MinWidth="84" MinHeight="{StaticResource Md.Comp.Control.MinHeight}" ItemsSource="{TemplateBinding AvailableRowsPerPage}"
                                SelectedItem="{TemplateBinding RowsPerPage, Mode=TwoWay}" />
                 <md:MdIconButton x:Name="PART_PreviousPageButton" Grid.Column="3" Icon="{DynamicResource Md.Icon.ChevronLeft}"
                                  AutomationProperties.Name="Previous page" />
