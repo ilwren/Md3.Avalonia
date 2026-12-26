@@ -1025,9 +1025,11 @@ hairline that becomes a 2 DIP `Primary` rule on focus, `Error` when the cell fai
 buttons, filter chips, checkboxes, radio buttons, drop-downs and their items, the numeric field and
 its spinners, sliders and their thumbs, progress bars, the date and time fields with their wheel
 presenters, category expanders, the name/value splitter, the scroller, the context menu with its
-items and separators, and tooltips. Every colour is a `Md.Sys.Color.*` token, every size a
+items and separators, and tooltips. Every colour in this package's own theme styles is a `Md.Sys.Color.*` token, every size a
 `Md.Sys.TypeScale.*` value, every corner a `Md.Sys.Shape.Corner.*` one, and the property list
-scrolls on the core package's `MdScrollBar`.
+scrolls on the core package's `MdScrollBar`. The grid's own embedded templates (not forked by this
+package) retain a few upstream values — the 0.5 DIP `Gray` hairline and the colour cells' `ColorPicker` —
+which stay upstream's and are listed below.
 
 It stays local the same way `Md3.Avalonia.AvaloniaEdit` does: none of those themes is registered for
 its native type. One style per native type hands the theme over, and every one of those selectors

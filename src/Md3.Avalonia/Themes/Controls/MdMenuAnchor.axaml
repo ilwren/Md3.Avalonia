@@ -41,7 +41,7 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="md:MdSubMenuItem">
         <Grid>
-          <Border x:Name="PART_Row" MinHeight="48" Padding="12,0"
+          <Border x:Name="PART_Row" MinHeight="{StaticResource Md.Comp.Control.MinHeight}" Padding="12,0"
                   Background="{TemplateBinding Background}" CornerRadius="{DynamicResource Md.Comp.Menu.Container.Shape}" ClipToBounds="True">
             <Grid>
               <Grid ColumnDefinitions="Auto,*,Auto">
