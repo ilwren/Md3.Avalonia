@@ -429,7 +429,7 @@ public sealed class MdGeometryConformanceTests
         cases.Add(new MdGeometryCase(
             "MdExtendedFloatingActionButton/Small",
             new MdExtendedFloatingActionButton { Size = MdExtendedFabSize.Small },
-            ["PART_Container"])
+            ["PART_Container"]))
         {
             HeightKey = "Md.Comp.ExtendedFab.Small.Height",
             WidthKey = "Md.Comp.ExtendedFab.Small.Height",
@@ -440,7 +440,7 @@ public sealed class MdGeometryConformanceTests
         cases.Add(new MdGeometryCase(
             "MdSlider/StateLayer",
             new MdSlider(),
-            ["PART_ThumbStateLayer"])
+            ["PART_ThumbStateLayer"]))
         {
             HeightKey = "Md.Comp.Slider.StateLayer.Size",
             WidthKey = "Md.Comp.Slider.StateLayer.Size",
