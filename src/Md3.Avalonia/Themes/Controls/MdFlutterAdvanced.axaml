@@ -57,30 +57,38 @@
         <Border Background="{TemplateBinding Background}" BorderBrush="{DynamicResource Md.Sys.Color.OutlineVariant.Brush}"
                 BorderThickness="1" CornerRadius="16">
           <Border Margin="1" Background="{TemplateBinding Background}" CornerRadius="15" ClipToBounds="True">
-            <Grid RowDefinitions="56,*,64">
+            <Grid RowDefinitions="56,Auto,*,64">
             <Border Padding="16,0" Background="{DynamicResource Md.Sys.Color.SurfaceContainer.Brush}"
                     BorderBrush="{DynamicResource Md.Sys.Color.OutlineVariant.Brush}" BorderThickness="0,0,0,1">
-              <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}" />
+              <Grid ColumnDefinitions="*,Auto">
+                <ContentPresenter VerticalAlignment="Center" Content="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}" />
+                <ContentPresenter Grid.Column="1" VerticalAlignment="Center" Content="{TemplateBinding Actions}" Foreground="{TemplateBinding Foreground}" />
+              </Grid>
             </Border>
-            <ListBox Grid.Row="1" Theme="{StaticResource MdFlutterListBoxTheme}"
+            <Grid x:Name="PART_ColumnHeaders" Grid.Row="1" Margin="16,0" MinHeight="48" IsVisible="False" />
+            <ListBox Grid.Row="2" Theme="{StaticResource MdFlutterListBoxTheme}"
                      ItemsSource="{TemplateBinding PageItems}" ItemTemplate="{TemplateBinding ItemTemplate}"
                      ItemContainerTheme="{StaticResource MdDataTableGeneratedRowTheme}"
                      Background="Transparent" BorderThickness="0" />
-            <Border Grid.Row="2" Padding="12,0" BorderBrush="{DynamicResource Md.Sys.Color.OutlineVariant.Brush}" BorderThickness="0,1,0,0">
-              <Grid ColumnDefinitions="*,Auto,92,Auto,Auto" ColumnSpacing="6">
+            <Border Grid.Row="3" Padding="12,0" BorderBrush="{DynamicResource Md.Sys.Color.OutlineVariant.Brush}" BorderThickness="0,1,0,0">
+              <Grid ColumnDefinitions="*,Auto,92,Auto,Auto,Auto,Auto" ColumnSpacing="6">
                 <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}"
                            Text="{TemplateBinding PageLabel}" />
                 <TextBlock Grid.Column="1" Margin="8,0" VerticalAlignment="Center" FontSize="12"
                            Foreground="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" Text="Rows per page" />
                 <md:MdComboBox Grid.Column="2" MinWidth="84" MinHeight="48" ItemsSource="{TemplateBinding AvailableRowsPerPage}"
                                SelectedItem="{TemplateBinding RowsPerPage, Mode=TwoWay}" />
-                <md:MdIconButton x:Name="PART_PreviousPageButton" Grid.Column="3" Icon="{DynamicResource Md.Icon.ChevronLeft}"
+                <Button x:Name="PART_FirstPageButton" Grid.Column="3" Content="«" IsVisible="{TemplateBinding ShowFirstLastButtons}"
+                        AutomationProperties.Name="First page" />
+                <md:MdIconButton x:Name="PART_PreviousPageButton" Grid.Column="4" Icon="{DynamicResource Md.Icon.ChevronLeft}"
                                  AutomationProperties.Name="Previous page" />
-                <md:MdIconButton x:Name="PART_NextPageButton" Grid.Column="4" Icon="{DynamicResource Md.Icon.ChevronRight}"
+                <md:MdIconButton x:Name="PART_NextPageButton" Grid.Column="5" Icon="{DynamicResource Md.Icon.ChevronRight}"
                                  AutomationProperties.Name="Next page" />
+                <Button x:Name="PART_LastPageButton" Grid.Column="6" Content="»" IsVisible="{TemplateBinding ShowFirstLastButtons}"
+                        AutomationProperties.Name="Last page" />
               </Grid>
             </Border>
-              <Border x:Name="PART_LoadingLayer" Grid.RowSpan="3" Background="{DynamicResource Md.Sys.Color.Scrim.Standard.Brush}" IsVisible="False">
+              <Border x:Name="PART_LoadingLayer" Grid.RowSpan="4" Background="{DynamicResource Md.Sys.Color.Scrim.Standard.Brush}" IsVisible="False">
                 <md:MdCircularProgressIndicator HorizontalAlignment="Center" VerticalAlignment="Center" IsIndeterminate="True" />
               </Border>
             </Grid>
@@ -88,6 +96,8 @@
         </Border>
       </ControlTemplate>
     </Setter>
+    <Style Selector="^:first-page /template/ Button#PART_FirstPageButton"><Setter Property="IsEnabled" Value="False" /></Style>
+    <Style Selector="^:last-page /template/ Button#PART_LastPageButton"><Setter Property="IsEnabled" Value="False" /></Style>
     <Style Selector="^:first-page /template/ md|MdIconButton#PART_PreviousPageButton"><Setter Property="IsEnabled" Value="False" /></Style>
     <Style Selector="^:last-page /template/ md|MdIconButton#PART_NextPageButton"><Setter Property="IsEnabled" Value="False" /></Style>
     <Style Selector="^:loading /template/ Border#PART_LoadingLayer"><Setter Property="IsVisible" Value="True" /></Style>
@@ -432,11 +442,37 @@
   </ControlTheme>
 
   <ControlTheme x:Key="{x:Type md:MdAdaptiveSwitch}" TargetType="md:MdAdaptiveSwitch" BasedOn="{StaticResource {x:Type md:MdSwitch}}">
-    <Style Selector="^:cupertino"><Setter Property="MinWidth" Value="51" /><Setter Property="MinHeight" Value="31" /></Style>
+    <!-- The 51x31 visual sits in a transparent 52x48 hit target. Distinct part names keep the
+         inherited Material switch selectors from accidentally restyling this template. -->
+    <Style Selector="^:cupertino">
+      <Setter Property="Template">
+        <ControlTemplate TargetType="md:MdAdaptiveSwitch">
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <ContentPresenter Grid.Column="0" VerticalAlignment="Center" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}" />
+            <Grid Grid.Column="1" Width="52" Height="48" VerticalAlignment="Center" Background="Transparent">
+              <Border x:Name="PART_CupertinoTrack" Width="51" Height="31" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="16" Background="{DynamicResource Md.Sys.Color.SurfaceContainerHighest.Brush}" BorderBrush="Transparent" BorderThickness="2" />
+              <Border x:Name="PART_CupertinoThumb" Width="27" Height="27" Margin="2.5,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="14" Background="{DynamicResource Md.Sys.Color.Surface.Brush}" BoxShadow="{DynamicResource Md.Sys.Elevation.Level1}" RenderTransform="translate(0px,0px)" RenderTransformOrigin="50%,50%" />
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="^:cupertino:checked /template/ Border#PART_CupertinoTrack"><Setter Property="Background" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" /></Style>
+    <Style Selector="^:cupertino:checked /template/ Border#PART_CupertinoThumb"><Setter Property="RenderTransform" Value="translate(20px,0px)" /></Style>
+    <Style Selector="^:cupertino:pressed:not(:checked) /template/ Border#PART_CupertinoThumb"><Setter Property="RenderTransform" Value="scale(1.08,0.96)" /></Style>
+    <Style Selector="^:cupertino:pressed:checked /template/ Border#PART_CupertinoThumb"><Setter Property="RenderTransform" Value="translate(20px,0px) scale(1.08,0.96)" /></Style>
+    <Style Selector="^:cupertino:focus-visible /template/ Border#PART_CupertinoTrack"><Setter Property="BorderBrush" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" /></Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type md:MdAdaptiveProgressIndicator}" TargetType="md:MdAdaptiveProgressIndicator">
     <Setter Property="Template"><ControlTemplate TargetType="md:MdAdaptiveProgressIndicator"><md:MdCircularProgressIndicator Size="{TemplateBinding Size}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" IsIndeterminate="{TemplateBinding IsIndeterminate}" /></ControlTemplate></Setter>
     <Style Selector="^:cupertino /template/ md|MdCircularProgressIndicator"><Setter Property="StrokeThickness" Value="3" /><Setter Property="TrackBrush" Value="Transparent" /></Style>
+    <Style Selector="^:cupertino:indeterminate">
+      <Setter Property="Template">
+        <ControlTemplate TargetType="md:MdAdaptiveProgressIndicator">
+          <md:MdCupertinoActivityIndicator Size="{TemplateBinding Size}" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeBrush="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type md:MdHero}" TargetType="md:MdHero"><Setter Property="Template"><ControlTemplate TargetType="md:MdHero"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /></ControlTemplate></Setter></ControlTheme>
   <ControlTheme x:Key="{x:Type md:MdFocusTraversalGroup}" TargetType="md:MdFocusTraversalGroup">

@@ -23,6 +23,7 @@ This repository and its distributable projects use the following third-party sof
 | Demo track "Okay" (20-second excerpt) | A demo asset for the Gallery's waveform page only, not shipped in any NuGet package. Taken from MDN's dom-examples, which dedicates its contents to the public domain under CC0 1.0; converted from MP3 to 16 kHz mono 16-bit PCM WAV, trimmed to 20 seconds and peak-normalized, and stored as `gallery/Md3.Avalonia.Gallery/Assets/Media/demo-track.wav`. The gallery decodes it to draw peaks and never sends it to an audio device | CC0-1.0 | https://github.com/mdn/dom-examples (`media-session/tracks/okay.mp3`) |
 | DotNetCampus.AvaloniaInkCanvas 2.0.0 | The handwriting canvas and its Skia stroke renderer, which `Md3.Avalonia.InkCanvas` styles: `Themes/MaterialInkCanvasTheme.axaml.cs` writes the `AvaloniaSkiaInkCanvasSettings` ink colour and thickness a bare canvas draws with, reading them from `Md.Sys.*` tokens instead of upstream's red at ten units, and `Controls/MdSignaturePad.cs` adds the baseline, empty state and clear affordance a signature needs. Stroke smoothing, pressure handling, erasing and the bitmap cache stay upstream's | MIT | https://github.com/dotnet-campus/DotNetCampus.InkCanvas |
 | CommunityToolkit.Mvvm | Gallery MVVM compatibility examples | MIT | https://github.com/CommunityToolkit/dotnet |
+| Sortable.Avalonia 2.3.1 | Test-only compatibility and regression investigation; not a Gallery or distributable dependency | MIT | https://github.com/russkyc/sortable-avalonia/tree/52631c35d902fbf3dff5f8e801d9da049a5edd24 |
 | xUnit.net | Automated tests only | Apache-2.0 | https://github.com/xunit/xunit |
 
 Each NuGet package declares only its direct runtime dependencies. Gallery- and test-only dependencies are listed here for repository-wide compliance.
@@ -41,5 +42,14 @@ The following packages are **not dependencies** and none of their Dart source, a
 | flutter_pinput 1.0.3 | Fixed-length PIN/OTP entry, paste, masking, visual states and completion behavior | MIT | https://pub.dev/packages/flutter_pinput/versions/1.0.3 |
 | animated_tree_view 2.3.0 | Nested tree nodes, expansion, indentation utilities and RTL behavior | MIT | https://pub.dev/packages/animated_tree_view/versions/2.3.0 |
 | chips_input_autocomplete 1.2.2 | Dynamic/removable tags, suggestions, limits and validation behavior | MIT | https://pub.dev/packages/chips_input_autocomplete/versions/1.2.2 |
+| smooth_page_indicator 3.0.0 | Page count, fractional position, slide/worm-style markers, orientation and page requests | MIT | https://github.com/Milad-Akarie/smooth_page_indicator/blob/bb6402dd2d94dc8f44ec3f13b580d7148354884e/README.md |
+| slide_to_act 2.0.2 | Slide-to-unlock interaction concept | MIT | https://github.com/muhammadtalhasultan/flutter-slide-to-act/blob/36deeafa3810d8bb88f2e533aa365b59f177b54a/README.md |
+| emoji_picker_flutter 4.5.4 | Search, categories and recent emoji selection | MIT | https://github.com/Fintasys/emoji_picker_flutter/blob/6b74e4e5b7f43560aaac72e84f19c9771fe55841/README.md |
+| numberpicker 2.1.2 | Bounded numeric wheel selection | BSD-2-Clause | https://github.com/MarcinusX/NumberPicker/blob/566ab314da385d76df0405c990bd4d5ad6562dcc/README.md |
+| confetti 0.7.0 | Finite particle burst, direction, gravity, damping and color customization | MIT | https://github.com/funwithflutter/flutter_confetti/blob/736dd344a4f6a9d38a45d937964544e1bb741c7e/README.md |
+| marquee 2.3.0 | Overflowing text scrolling, direction, speed, gap and pause between rounds | MIT | https://github.com/MarcelGarus/marquee/blob/06a6cb1072f151a4053d17e8f613765b797daf69/README.md |
+| readmore 3.0.0 | Expand/collapse plain text with a collapsed line or character limit | MIT | https://github.com/jonataslaw/readmore/blob/d6c6c5fc44a34139465bd4ea4c7868ce9834174f/README.md |
+| auto_size_text 3.0.0 | Bounded text fitting, minimum size, step granularity and line limit | MIT | https://github.com/simc/auto_size_text/blob/2178f0821132636bc4f0dea1bc4d40a889d8249b/README.md |
+| audio_video_progress_bar 2.0.2 | Host-owned playback, elapsed/total labels, buffered segment and seek requests | MIT | https://github.com/suragch/audio_video_progress_bar/blob/a8d21089c529d3872002863eaf8917ef0937e72f/README.md |
 
 The frozen review and clean-room dispositions are recorded in `spec-snapshot/manifest.json`.

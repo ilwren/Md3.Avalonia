@@ -4,11 +4,35 @@
 
 ### Added
 
+- Added Extra `MdSlideToConfirm`, a one-shot drag-to-confirm action with RTL, reduced-motion fallback, keyboard and accessible Invoke alternatives.
+
+- Added Extra `MdEmojiPicker` with a small replaceable sample, category/search filters, accessible names, bounded in-memory recents and host-owned text insertion.
+
+- Added Extra `MdWheelPicker`, a bounded integer wheel with stepped values, touch/pointer, keyboard, mouse-wheel and range automation support.
+
+- Added Extra `MdConfetti`: a finite, non-interactive particle burst with directional physics, theme brushes, render-frame lifecycle and reduced-motion suppression.
+
+- Added Extra `MdMarquee` for horizontal single-line overflow scrolling with direction, speed, gap, round pauses, RTL, full-text automation and a static reduced-motion fallback.
+
+- Added Extra `MdExpandableText`: collapsed plain-text line or Unicode-text-element limits, a localized keyboard-accessible toggle and bindable expansion state.
+
+- Added Extra `MdAutoSizeText` for bounded plain-text font fitting, with minimum size, step, line limit, native wrapping/trimming and text automation; it preserves the requested font-size binding.
+
+- Added Extra `MdMediaProgressBar`, a host-driven media timeline with buffered and played segments, configurable time labels, pointer/keyboard/automation seeking and RTL. Playback and decoding remain the host's responsibility.
+
+- Added the independently implemented Extra `MdPageIndicator`: host-driven fractional page position, slide/worm markers, horizontal/vertical and RTL layouts, and pointer, keyboard and automation page requests. Paging and animation remain host-owned.
+
+- `MdPaginatedDataTable` now supports observable equal-width column headers with host-handled sort requests, trailing header actions, and optional first/last page buttons. Rows remain `ItemTemplate`-based; this is not yet a generated cell or selection model.
+
+- Expanded the motion and Flutter-parity surface with the APIs the research pass singled out. `MdDismissible` adds the `Vertical`/`Up`/`Down` dismissal directions with axis-aware pointer tracking, per-direction `DismissThresholds` falling back to `DismissThreshold`, `ResizeDuration` collapsing the row's height, `CrossAxisEndOffset` sliding the surface on the cross axis as it leaves, and an `UpdateOffset` frame callback carrying direction, offset and progress. `MdHero` grows Flutter's flight customization: `RectTween` with `MdRectTweens.Linear`/`Arc` flight shapes, `FlightShuttleBuilder` receiving a `MdHeroFlightShuttleContext` (progress, source/destination bounds, tweened `CurrentBounds`), `PlaceholderBuilder` covering the hero's slot during the flight, and `TransitionOnUserGestures` gating gesture-driven flights behind a double opt-in. `MdStepper` takes `ControlsBuilder`/`StepIconBuilder` for the active step's control row and indicator plus `ConnectorBrush`/`ConnectorThickness` for the step connectors. `MdDraggableScrollableSheet` adds `ShouldCloseOnMinExtent`/`MinExtentReached`, `SnapAnimationDuration`, and a `MdDraggableScrollableController` mirroring Flutter's `DraggableScrollableController`. `MdContainerTransform` morphs `ClosedElevation`/`OpenElevation` into an animated shadow and retargets a mid-flight reversal from the current progress with a proportionally scaled duration instead of restarting. The phased presenters (`MdSharedAxis`, `MdFadeThrough`, container-transform contents) now cross-fade `Control` content out through a frozen `MdVisualSnapshot` image instead of skipping the exit phase, and the frozen `MdEasing`/`MdMotionDurations` tokens ship the published `md-sys-motion-easing-*` curves and the short/medium/long duration tiers as reusable `MdCubicBezierEasing` values.
+
 - Added `MdGridSplitter`, retaining Avalonia's row/column resize, preview, keyboard, constraint and Escape behavior while adding a Material 3 interaction track, orientation-aware divider/grip states, localized automation and optional double-tap/programmatic pane equalization. Its state layer, color and grip geometry now transition through `MdMotion`, while live mode keeps pane geometry directly synchronized with every drag delta.
 
 - The documentation site now reads as well to a crawler as it does to a browser: every guide page carries its own `description`, `canonical` URL and `hreflang` alternates, the two landing pages have titles and Open Graph images, and a server-rendered footer navigation gives the site an internal link graph that does not depend on JavaScript - DocFX builds the sidebar, breadcrumb and next-article blocks in `docfx.min.js`, so until now a page with scripts disabled linked to nothing. `scripts/check-docs-site.py` runs in the docs workflow and fails the build when the sitemap, that metadata or the footer navigation disappears from the generated HTML. Giscus comments and a page-view counter are wired into the layout; the counter is on and runs on Abacus (no account, one counter per page, counted once per tab session), and `_viewsProvider` switches it to GoatCounter, a custom JSON endpoint or off. Comments stay off until the repository enables Discussions and the four giscus ids are set.
 
 ### Changed
+
+- Fixed file-system picker attachment canceling a host navigation already in progress, and made the native-AOT workflow report publish/smoke failures rather than hiding them behind `tee`.
 
 - Powerline breadcrumbs read the same on both controls. `MdBreadcrumb`'s powerline item theme had no rule for the current location, so the last segment fell back to `OnSurfaceVariant` and looked like the quietest crumb of the trail; it now keeps the `SurfaceContainerHighest` ribbon and takes `OnSurface` at semi-bold like the standard item theme. `MdFileSystemPicker`, which re-draws the same strip in its own template, no longer fills that segment with `PrimaryContainer` either. Hover moves the segment's fill to `SurfaceContainerHigh` rather than washing a rectangular state layer over the chevrons, the type follows `LabelLarge`, and each template's geometry note points at the other so neither drifts again.
 - The Gallery's localization walk no longer rewrites template parts. A local value outranks Avalonia's template binding, so writing into a `ControlTemplate`'s `PART_*` elements froze them at whatever they displayed the first time a page was localized - the header's language selector kept reading `English` after switching to `简体中文`, and the theme selector kept the label it was opened with. Authored text is still translated through the logical tree and through the visual content a template realises later, and elements marked `verbatim` (API identifiers, language endonyms) are left alone. `MdComboBox` supporting and error text now follow the language too.

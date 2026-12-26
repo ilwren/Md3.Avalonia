@@ -4,6 +4,110 @@
                     xmlns:infra="using:Md3.Avalonia.Extra.Infrastructure"
                     xmlns:md="using:Md3.Avalonia.Controls">
 
+  <!-- Searchable emoji selection, using native text and scoped Material buttons. -->
+  <ControlTheme x:Key="{x:Type eco:MdEmojiPicker}" TargetType="eco:MdEmojiPicker">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Padding="12" CornerRadius="16" Background="{DynamicResource Md.Sys.Color.SurfaceContainerLow.Brush}">
+          <StackPanel Spacing="8">
+            <md:MdTextBox x:Name="PART_Search" />
+            <WrapPanel x:Name="PART_Categories" />
+            <md:MdScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+              <WrapPanel x:Name="PART_Items" />
+            </md:MdScrollViewer>
+            <TextBlock x:Name="PART_Status" TextWrapping="Wrap" Foreground="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- Slide confirmation paints its own track and handle with scoped Material roles. -->
+  <ControlTheme x:Key="{x:Type eco:MdSlideToConfirm}" TargetType="eco:MdSlideToConfirm">
+    <Setter Property="FontSize" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource Md.Sys.Color.OnSecondaryContainer.Brush}" />
+    <Setter Property="TrackBrush" Value="{DynamicResource Md.Sys.Color.SecondaryContainer.Brush}" />
+    <Setter Property="ProgressBrush" Value="{DynamicResource Md.Sys.Color.PrimaryContainer.Brush}" />
+    <Setter Property="ThumbBrush" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+    <Setter Property="ThumbForeground" Value="{DynamicResource Md.Sys.Color.OnPrimary.Brush}" />
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.38" /></Style>
+  </ControlTheme>
+
+  <!-- A standalone integer wheel, scoped to Material color roles. -->
+  <ControlTheme x:Key="{x:Type eco:MdWheelPicker}" TargetType="eco:MdWheelPicker">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="Foreground" Value="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource Md.Sys.Color.SecondaryContainer.Brush}" />
+    <Setter Property="SelectionForeground" Value="{DynamicResource Md.Sys.Color.OnSecondaryContainer.Brush}" />
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.38" /></Style>
+  </ControlTheme>
+
+  <!-- Decorative burst: scoped Material roles, no hit-test surface. -->
+  <ControlTheme x:Key="{x:Type eco:MdConfetti}" TargetType="eco:MdConfetti">
+    <Setter Property="PrimaryBrush" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+    <Setter Property="SecondaryBrush" Value="{DynamicResource Md.Sys.Color.Secondary.Brush}" />
+    <Setter Property="TertiaryBrush" Value="{DynamicResource Md.Sys.Color.Tertiary.Brush}" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </ControlTheme>
+
+  <!-- Marquee renders its own text; only its scoped foreground and clipping are themed. -->
+  <ControlTheme x:Key="{x:Type eco:MdMarquee}" TargetType="eco:MdMarquee">
+    <Setter Property="Foreground" Value="{DynamicResource Md.Sys.Color.OnSurface.Brush}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </ControlTheme>
+
+  <!-- The text and the separately focusable toggle share the parent's type and color roles. -->
+  <ControlTheme x:Key="{x:Type eco:MdExpandableText}" TargetType="eco:MdExpandableText">
+    <Setter Property="Foreground" Value="{DynamicResource Md.Sys.Color.OnSurface.Brush}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Padding="{TemplateBinding Padding}">
+          <StackPanel>
+            <TextBlock x:Name="PART_Text" Text="{TemplateBinding DisplayText}"
+                       FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}"
+                       FontWeight="{TemplateBinding FontWeight}" FontStyle="{TemplateBinding FontStyle}"
+                       FontStretch="{TemplateBinding FontStretch}" Foreground="{TemplateBinding Foreground}"
+                       TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxLines="{TemplateBinding DisplayMaxLines}" />
+            <md:MdButton x:Name="PART_Toggle" Content="{TemplateBinding ToggleLabel}"
+                         IsVisible="{TemplateBinding CanExpand}" HorizontalAlignment="Left"
+                         Variant="Text" Size="ExtraSmall" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- Auto-sizing text is a plain-text control, scoped to Extra and the on-surface role. -->
+  <ControlTheme x:Key="{x:Type eco:MdAutoSizeText}" TargetType="eco:MdAutoSizeText">
+    <Setter Property="Foreground" Value="{DynamicResource Md.Sys.Color.OnSurface.Brush}" />
+    <Setter Property="ClipToBounds" Value="True" />
+  </ControlTheme>
+
+  <!-- Media timeline colors use Material roles; playback and buffering remain host-owned. -->
+  <ControlTheme x:Key="{x:Type eco:MdMediaProgressBar}" TargetType="eco:MdMediaProgressBar">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="PlayedBrush" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+    <Setter Property="BufferedBrush" Value="{DynamicResource Md.Sys.Color.Secondary.Brush}" />
+    <Setter Property="TrackBrush" Value="{DynamicResource Md.Sys.Color.SurfaceContainerHighest.Brush}" />
+    <Setter Property="LabelBrush" Value="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" />
+    <Style Selector="^:read-only"><Setter Property="Focusable" Value="False" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.38" /></Style>
+  </ControlTheme>
+
+  <!-- An independently implemented page indicator; only this control receives these defaults. -->
+  <ControlTheme x:Key="{x:Type eco:MdPageIndicator}" TargetType="eco:MdPageIndicator">
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="ActiveBrush" Value="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+    <Setter Property="InactiveBrush" Value="{DynamicResource Md.Sys.Color.OutlineVariant.Brush}" />
+    <Style Selector="^:non-interactive"><Setter Property="Focusable" Value="False" /></Style>
+  </ControlTheme>
+
   <!-- Extra controls are self-contained: these scoped collection templates avoid any
        dependency on Avalonia's global FluentTheme. -->
   <ControlTheme x:Key="{x:Type eco:MdBeforeAfter}" TargetType="eco:MdBeforeAfter">

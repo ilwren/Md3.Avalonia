@@ -157,7 +157,7 @@ jobs:
           if grep -qE 'error|NU[0-9]{4}|NETSDK[0-9]{4}|MSB[0-9]{4}' /tmp/restore.log; then
             grep -E 'error|NU[0-9]{4}|NETSDK[0-9]{4}|MSB[0-9]{4}' /tmp/restore.log | sort -u | head -40 | while IFS= read -r line; do
               printf '::error title=restore::%s\n' "${line//%/%25}"; done
-          else
+          elif (( status != 0 )); then
             tail -25 /tmp/restore.log | while IFS= read -r line; do
               printf '::error title=restore-tail::%s\n' "${line//%/%25}"; done
           fi
@@ -224,6 +224,61 @@ jobs:
         continue-on-error: true
         run: python3 scripts/report-test-results.py
 
+      # Keep the recently expanded motion and paginated-table paths independently diagnosable,
+      # including the existing lifecycle suite whose outgoing-content contract changed.
+      - name: Probe motion API expansion tests
+        run: scripts/probe-tests.sh MdMotionApiExpansionTests motion-api.trx
+
+      - name: Probe motion lifecycle tests
+        run: scripts/probe-tests.sh MdMotionLifecycleTests motion-lifecycle.trx
+
+      - name: Probe paginated table column tests
+        run: scripts/probe-tests.sh MdPaginatedDataTableColumnTests table-columns.trx
+
+      - name: Probe page indicator tests
+        run: scripts/probe-tests.sh MdPageIndicatorTests page-indicator.trx
+
+      - name: Probe media progress bar tests
+        run: scripts/probe-tests.sh MdMediaProgressBarTests media-progress.trx
+
+      - name: Probe auto-size text tests
+        run: scripts/probe-tests.sh MdAutoSizeTextTests auto-size-text.trx
+
+      - name: Probe expandable text tests
+        run: scripts/probe-tests.sh MdExpandableTextTests expandable-text.trx
+
+      - name: Probe marquee tests
+        run: scripts/probe-tests.sh MdMarqueeTests marquee.trx
+
+      - name: Check Sortable probe package metadata
+        run: python3 scripts/check-sortable-probe-package.py "$HOME/.nuget/packages/sortable.avalonia/2.3.1/sortable.avalonia.nuspec"
+
+      - name: Probe Sortable vendor investigation tests
+        run: |
+          scripts/probe-tests.sh SortableVendorProbe sortable-vendor.trx
+          python3 scripts/check-sortable-probe-results.py tests/Md3.Avalonia.HeadlessTests/TestResults/sortable-vendor.trx
+
+      - name: Probe slide confirmation tests
+        run: scripts/probe-tests.sh MdSlideToConfirm slide-confirm.trx
+
+      - name: Probe emoji picker tests
+        run: scripts/probe-tests.sh MdEmojiPicker emoji-picker.trx
+
+      - name: Probe adaptive progress tests
+        run: scripts/probe-tests.sh MdAdaptiveProgressTests adaptive-progress.trx
+
+      - name: Probe adaptive switch tests
+        run: scripts/probe-tests.sh MdAdaptiveSwitchTests adaptive-switch.trx
+
+      - name: Probe wheel picker tests
+        run: scripts/probe-tests.sh MdWheelPicker wheel-picker.trx
+
+      - name: Probe confetti tests
+        run: scripts/probe-tests.sh MdConfettiTests confetti.trx
+
+      - name: Probe file-system navigation race tests
+        run: scripts/probe-tests.sh MdFileSystemPickerNavigationRaceTests picker-navigation-race.trx
+
       # The markdown and hex editor tests fail on a font no runner has, and the gallery tests fail
       # the same way beside them - but the markdown class passes when it runs alone, so the font is
       # not the cause: something earlier in the suite leaves the process unable to shape text. The
@@ -242,6 +297,9 @@ jobs:
       - name: Probe the markdown theme tests alone
         continue-on-error: true
         run: scripts/probe-tests.sh MdMarkdownThemeTests markdown.trx
+
+      - name: Probe mobile Gallery search and primitive demos
+        run: scripts/probe-tests.sh 'FullyQualifiedName~MdGalleryMobileSearchTests|FullyQualifiedName~MdGalleryPrimitivesTests' gallery-mobile-primitives.trx
 
       - name: Probe the gallery tests alone
         continue-on-error: true

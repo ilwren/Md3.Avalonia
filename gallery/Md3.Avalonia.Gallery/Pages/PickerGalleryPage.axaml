@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:md="using:Md3.Avalonia.Controls"
+             xmlns:eco="using:Md3.Avalonia.Extra.Controls"
              xmlns:gallery="using:Md3.Avalonia.Gallery.Components"
              x:Class="Md3.Avalonia.Gallery.Pages.PickerGalleryPage">
   <md:MdScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -26,7 +27,7 @@
             <TextBlock x:Name="DockedDateValue" Classes="body" Opacity="0.78" />
           </StackPanel>
           <StackPanel Spacing="6" Margin="0,0,16,16">
-            <md:MdDatePicker x:Name="ModalDate" Label="Modal date" Mode="Modal" SelectedDate="2026-10-05" />
+            <md:MdDatePickerDialog x:Name="ModalDate" Label="Modal date" SelectedDate="2026-10-05" />
             <TextBlock x:Name="ModalDateValue" Classes="body" Opacity="0.78" />
           </StackPanel>
         </WrapPanel>
@@ -36,7 +37,7 @@
         <TextBlock Classes="h2" Text="Time picker" />
         <WrapPanel Orientation="Horizontal">
           <StackPanel Spacing="6" Margin="0,0,16,16">
-            <md:MdTimePicker x:Name="DialTime" Label="Dial time" SelectedTime="14:30:00" />
+            <md:MdTimePickerDialog x:Name="DialTime" Label="Dial time" SelectedTime="14:30:00" />
             <TextBlock x:Name="DialTimeValue" Classes="body" Opacity="0.78" />
           </StackPanel>
           <StackPanel Spacing="6" Margin="0,0,16,16">
@@ -50,12 +51,33 @@
         </WrapPanel>
       </StackPanel>
 
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Standalone time dial" />
+        <TextBlock Classes="body" TextWrapping="Wrap" Text="Choose which value to edit, then drag the clock hand or use the arrow keys." />
+        <md:MdTimeDial x:Name="StandaloneDial" Width="240" Height="240" HorizontalAlignment="Left" Hour="14" Minute="30" Is24Hour="True" />
+        <WrapPanel>
+          <md:MdButton x:Name="DialHourButton" Content="Hour" Variant="Text" Click="ShowDialHour" />
+          <md:MdButton x:Name="DialMinuteButton" Content="Minute" Variant="Text" Click="ShowDialMinute" />
+        </WrapPanel>
+        <TextBlock x:Name="StandaloneDialStatus" Classes="body" />
+        <gallery:ApiNotes Control="MdTimeDial" Members="Hour, Minute, ActivePart, Is24Hour" />
+        <gallery:CodeExample XamlCode="&lt;md:MdTimeDial Hour=&quot;14&quot; Minute=&quot;30&quot; Is24Hour=&quot;True&quot; ActivePart=&quot;Minute&quot; /&gt;" />
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="Number wheel" />
+        <TextBlock Classes="body" TextWrapping="Wrap" Text="Drag or flick the wheel, tap a row, or use the keyboard or mouse wheel. Values settle on integer steps." />
+        <eco:MdWheelPicker x:Name="NumberWheel" Width="120" HorizontalAlignment="Left" Minimum="0" Maximum="30" Step="5" Value="10" />
+        <gallery:CodeExample XamlCode="&lt;eco:MdWheelPicker Minimum=&quot;0&quot; Maximum=&quot;30&quot; Step=&quot;5&quot; Value=&quot;{Binding Quantity}&quot; /&gt;" />
+      </StackPanel>
+
       <Border Padding="20" CornerRadius="20" Background="{DynamicResource Md.Sys.Color.SurfaceContainerLow.Brush}">
         <TextBlock x:Name="KeyboardHint" Classes="body" TextWrapping="Wrap" Text="Press Escape to cancel, Enter to confirm input-mode time, and Tab to move between picker actions. Popup state and selected values support two-way MVVM binding." />
       </Border>
 
       <StackPanel Spacing="10">
-        <gallery:ApiNotes Control="MdDatePicker / MdTimePicker"
+        <TextBlock Classes="body" TextWrapping="Wrap" Text="MdDatePickerDialog and MdTimePickerDialog are preconfigured modal and dial variants of these pickers." />
+        <gallery:ApiNotes Control="MdDatePicker / MdTimePicker / MdDatePickerDialog / MdTimePickerDialog"
                         Members="SelectedDate, DisplayDate, MinimumDate, MaximumDate, DateFormat, Mode, SelectedTime, Hour, Minute, MinuteStep, Is24Hour">
           <gallery:ApiNotes.Notes>
             <TextBlock Classes="body" TextWrapping="Wrap" Text="DisplayDate is the month the grid opens on, independent of SelectedDate; MinimumDate and MaximumDate clamp it. Mode picks docked, modal, dial or input, MinuteStep and Is24Hour shape the time pickers, and DateFormat overrides the field's text." />

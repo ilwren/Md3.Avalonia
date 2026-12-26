@@ -22,7 +22,7 @@ public partial class MainWindow : Window
     private readonly GalleryIndexEntry[] _galleryIndex;
     private readonly Dictionary<Control, ResponsiveSizeState> _responsiveSizeStates = [];
     private CultureInfo _culture = CultureInfo.GetCultureInfo("en-US");
-    private Type? _currentPageType;
+    private Func<Control>? _currentPageFactory;
     private MdButton? _currentNavigationButton;
     private MdButton? _currentTopNavigationButton;
     private bool _usesModalNavigation;
@@ -43,6 +43,8 @@ public partial class MainWindow : Window
         _navigationButtons =
         [
             ComponentsOverviewNav, AndroidSettingsNav, ClockNav, TasksNav,
+            AutoSizeTextNav, ConfettiNav, EmojiPickerNav, ExpandableTextNav, MarqueeNav,
+            MediaProgressNav, PageIndicatorNav, SlideToConfirmNav, WheelPickerNav,
             ButtonNav, IconButtonNav, FabNav, AppBarNav, BadgeNav, BreadcrumbNav, TextFieldNav,
             CheckBoxNav, RadioButtonNav, ComboBoxNav, CarouselNav, CardNav, ChipNav, PickerNav, FileSystemPickerNav, ColorPickerNav,
             DialogNav, DividerNav, ListNav, LoadingNav, ProgressNav, MenuNav, NavigationBarNav,
@@ -71,120 +73,129 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
         _topNavigationButtons = [GetStartedTopNav, DevelopTopNav, FoundationsTopNav, StylesTopNav, ComponentsTopNav];
         _galleryIndex =
         [
-            Entry("Android settings", "android settings preference card wifi bluetooth sound display battery", AndroidSettingsNav, () => new AndroidSettingsSamplePage()),
-            Entry("Clock app", "clock alarm timer stopwatch world cities timezone", ClockNav, () => new ClockSamplePage()),
-            Entry("Tasks & todo", "tasks todo slidable list swipe check due date priority", TasksNav, () => new TasksSamplePage()),
-            Entry("Buttons", "button toggle split connected group", ButtonNav, () => new ButtonGalleryPage()),
-            Entry("Icon buttons", "icon action round square", IconButtonNav, () => new IconButtonGalleryPage()),
-            Entry("FABs", "floating action button menu extended", FabNav, () => new FabGalleryPage()),
-            Entry("App bars", "top bottom app bar toolbar", AppBarNav, () => new AppBarGalleryPage()),
-            Entry("Badges", "badge notification dot", BadgeNav, () => new BadgeGalleryPage()),
-            Entry("Breadcrumbs", "breadcrumb path navigation separator hierarchy", BreadcrumbNav, () => new BreadcrumbGalleryPage()),
-            Entry("Text fields", "textbox input password clear context menu", TextFieldNav, () => new TextBoxGalleryPage()),
-            Entry("Checkbox", "check selection", CheckBoxNav, () => new CheckBoxGalleryPage()),
-            Entry("Radio buttons", "radio selection", RadioButtonNav, () => new RadioButtonGalleryPage()),
-            Entry("Combo box", "combobox dropdown popup select", ComboBoxNav, () => new ComboBoxGalleryPage()),
-            Entry("Carousel", "carousel browse item", CarouselNav, () => new CarouselGalleryPage()),
-            Entry("Cards", "card elevated filled outlined", CardNav, () => new CardGalleryPage()),
-            Entry("Chips", "chip assist filter input suggestion", ChipNav, () => new ChipGalleryPage()),
-            Entry("Date and time pickers", "calendar clock picker localized minute", PickerNav, () => new PickerGalleryPage()),
-            Entry("File-system picker", "file folder path browser filesystem android storage", FileSystemPickerNav, () => new FileSystemPickerGalleryPage()),
-            Entry("Color picker", "color picker palette hsv hex rgb alpha flutter swatch", ColorPickerNav, () => new ColorPickerGalleryPage()),
-            Entry("Dialogs", "dialog modal alert", DialogNav, () => new DialogGalleryPage()),
-            Entry("Divider", "separator inset", DividerNav, () => new DividerGalleryPage()),
-            Entry("Lists", "list item virtualized", ListNav, () => new ListGalleryPage()),
-            Entry("Loading", "loading indicator contained", LoadingNav, () => new LoadingGalleryPage()),
-            Entry("Progress", "progress linear circular", ProgressNav, () => new ProgressGalleryPage()),
-            Entry("Menus", "menu anchor popup dropdown", MenuNav, () => new MenuGalleryPage()),
-            Entry("Navigation bar", "navigation bar destination flexible", NavigationBarNav, () => new NavigationBarGalleryPage()),
-            Entry("Navigation drawer", "navigation drawer modal standard", NavigationDrawerNav, () => new NavigationDrawerGalleryPage()),
-            Entry("Adaptive layout", "navigation rail adaptive responsive breakpoint", AdaptiveNav, () => new AdaptiveGalleryPage()),
-            Entry("Notifications", "system notifications native operating system toast alert permission", NotificationsNav, () => new NotificationsGalleryPage()),
-            Entry("Search", "search bar view suggestions", SearchNav, () => new SearchGalleryPage()),
-            Entry("Settings cards", "settings card preference group expander android tile", SettingsCardNav, () => new SettingsCardGalleryPage()),
-            Entry("Sheets", "bottom side sheet", SheetNav, () => new SheetGalleryPage()),
-            Entry("Slider", "slider range value", SliderNav, () => new SliderGalleryPage()),
-            Entry("Autocomplete", "autocomplete auto complete suggestion filter typeahead text field", AutoCompleteNav, () => new AutoCompleteGalleryPage()),
-            Entry("Date range picker", "date range picker start end calendar localized", DateRangePickerNav, () => new DateRangePickerGalleryPage()),
-            Entry("Range slider", "range slider two handle lower upper span step", RangeSliderNav, () => new RangeSliderGalleryPage()),
-            Entry("Responsive content", "responsive adaptive layout breakpoint compact medium expanded", ResponsiveContentNav, () => new ResponsiveContentGalleryPage()),
-            Entry("Scrolling surface", "scroll viewer scrollbar scrolling surface overscroll", ScrollViewerNav, () => new ScrollViewerGalleryPage()),
-            Entry("Segmented buttons", "segmented button group single multiple toggle", SegmentedButtonNav, () => new SegmentedButtonGalleryPage()),
-            Entry("Surfaces and type scale", "surface container elevation type scale text role semantic", SurfaceNav, () => new SurfaceGalleryPage()),
-            Entry("Snackbar", "snackbar message action", SnackbarNav, () => new SnackbarGalleryPage()),
-            Entry("Switch", "switch toggle", SwitchNav, () => new SwitchGalleryPage()),
-            Entry("Tabs", "tabs tab view", TabNav, () => new TabGalleryPage()),
-            Entry("Toolbars", "toolbar dock floating", ToolbarNav, () => new ToolbarGalleryPage()),
-            Entry("Tooltips", "tooltip rich plain", TooltipNav, () => new TooltipGalleryPage()),
-            Entry("Animated text", "animated text typewriter fade reveal effect duration", AnimatedTextNav, () => new AnimatedTextGalleryPage()),
-            Entry("Animation sequence", "animation sequence stagger item delay replay entrance", AnimationSequenceNav, () => new AnimationSequenceGalleryPage()),
-            Entry("Async select", "async select autocomplete query suggestion remote lookup", AsyncSelectNav, () => new AsyncSelectGalleryPage()),
-            Entry("Avatar", "avatar initials identity profile person picture", AvatarNav, () => new AvatarGalleryPage()),
-            Entry("Before and after", "before after compare divider slider comparison", BeforeAfterNav, () => new BeforeAfterGalleryPage()),
-            Entry("Calendar", "calendar month date range badge selection", CalendarNav, () => new CalendarGalleryPage()),
-            Entry("Cascader", "cascader hierarchy path multi level select tree picker", CascaderNav, () => new CascaderGalleryPage()),
-            Entry("Chart", "chart line bar series axis plot data visualisation visualization", ChartNav, () => new ChartGalleryPage()),
-            Entry("Chat view", "chat message bubble conversation quote retry attachment composer", ChatNav, () => new ChatViewGalleryPage()),
-            Entry("Command palette", "command palette search keyword action launcher", CommandPaletteNav, () => new CommandPaletteGalleryPage()),
-            Entry("Commit graph", "commit graph git history branch merge lane", CommitGraphNav, () => new CommitGraphGalleryPage()),
-            Entry("Contribution grid", "contribution grid github heatmap activity days week calendar", ContributionGridNav, () => new ContributionGridGalleryPage()),
-            Entry("Data grids", "data grid table row column sort filter spreadsheet datagrid theme", DataGridNav, () => new DataGridGalleryPage()),
-            Entry("Density", "density compact comfortable spacing scope attached property", DensityNav, () => new DensityGalleryPage()),
-            Entry("Hover cards", "hover card delay focus preview overlay", HoverCardNav, () => new HoverCardGalleryPage()),
-            Entry("Masked text field", "masked text field input mask pin phone phone number format", MaskedTextBoxNav, () => new MaskedTextBoxGalleryPage()),
-            Entry("Masonry panel", "masonry quilted staggered tile dashboard reflow", MasonryNav, () => new MasonryPanelGalleryPage()),
-            Entry("Paged items", "paging pagination infinite scroll load more async page", PagedItemsNav, () => new PagedItemsGalleryPage()),
-            Entry("PIN input", "pin otp code verification digit mask one time password", PinInputNav, () => new PinInputGalleryPage()),
-            Entry("Popover", "popover transient anchored overlay flyout dismiss", PopoverNav, () => new PopoverGalleryPage()),
-            Entry("Rating", "rating star half precision score review", RatingNav, () => new RatingGalleryPage()),
-            Entry("Result view", "result empty success error state placeholder action", ResultViewNav, () => new ResultViewGalleryPage()),
-            Entry("Rich editor", "rich text editor markdown bold italic toolbar adapter", RichEditorNav, () => new RichEditorGalleryPage()),
-            Entry("Docking", "dock docking layout tool pane document tab splitter float drop target", DockNav, () => new DockGalleryPage()),
-            Entry("Draggable tabs", "draggable tabs tab strip reorder tear out detach attach tabalonia theme", DraggableTabsNav, () => new DraggableTabsGalleryPage()),
-            Entry("Markdown", "markdown document renderer heading prose link list quote code block table note rule typography markdown.avalonia", MarkdownNav, () => new MarkdownGalleryPage()),
-            Entry("LiveCharts2 charts", "livecharts2 charts series axis legend tooltip palette line column pie donut gauge scatter candlestick skia", LiveChartsNav, () => new LiveChartsGalleryPage()),
-            Entry("ScottPlot charts", "scottplot charts series axis legend tooltip grid palette surface signal bars scatter skia theme", ScottPlotNav, () => new ScottPlotGalleryPage()),
-            Entry("Property grid", "property grid inspector settings object properties categories filter cell editors combo checkbox slider numeric date time avalonia.propertygrid theme", PropertyGridNav, () => new PropertyGridGalleryPage()),
-            Entry("Node editor", "node editor graph diagram wire connector pin pending connection knot minimap nodify nodifym.avalonia theme", NodifyMNav, () => new NodifyMGalleryPage()),
-            Entry("Map", "map mapsui gis cartography tiles layer feature geometry vector label palette canvas mapsui.avalonia12 theme", MapsuiNav, () => new MapsuiGalleryPage()),
-            Entry("Text editor", "code editor syntax highlighting line numbers find replace completion avaloniedit theme", TextEditorNav, () => new TextEditorGalleryPage()),
-            Entry("Hex editor", "hex binary bytes dump offsets ascii editor avaloniahex theme", HexEditorNav, () => new HexEditorGalleryPage()),
-            Entry("Skeleton", "skeleton shimmer placeholder loading", SkeletonNav, () => new SkeletonGalleryPage()),
-            Entry("Slidable item", "slidable swipe action row archive delete", SlidableNav, () => new SlidableItemGalleryPage()),
-            Entry("Spin kit", "spinner loading indeterminate wave bounce busy", SpinKitNav, () => new SpinKitGalleryPage()),
-            Entry("Staggered panel", "staggered entrance animation panel children", StaggeredPanelNav, () => new StaggeredPanelGalleryPage()),
-            Entry("Tag input", "tag chip input suggestion validator token", TagInputNav, () => new TagInputGalleryPage()),
-            Entry("Timeline", "timeline step history activity feed state", TimelineNav, () => new TimelineGalleryPage()),
-            Entry("Transfer", "transfer dual list shuttle move pick", TransferNav, () => new TransferGalleryPage()),
-            Entry("Tree view", "tree hierarchy expand collapse node virtualized", TreeViewNav, () => new TreeViewGalleryPage()),
-            Entry("Waterfall", "waterfall masonry staggered grid columns feed layout cards pinterest", WaterfallNav, () => new WaterfallGalleryPage()),
-            Entry("Waveform", "waveform audio peaks playhead seek scrub level meter music sound", WaveformNav, () => new WaveformGalleryPage()),
-            Entry("Floating window", "floating window draggable movable resizable picture in picture pip overlay mini player panel", FloatingWindowNav, () => new FloatingWindowGalleryPage()),
-            Entry("Signature pad", "signature pad handwriting ink pen stylus drawing sketch sign erase clear canvas inkcanvas", SignaturePadNav, () => new SignaturePadGalleryPage()),
-            Entry("Borderless windows", "custom chrome title bar caption drag resize platform adapter", BorderlessWindowNav, () => new BorderlessWindowGalleryPage()),
-            Entry("Numeric input", "numeric number stepper spinner increment decrement quantity", NumericNav, () => new NumericGalleryPage()),
-            Entry("Theme Lab", "theme color seed hct contrast json shape font", ThemeResourcesNav, () => new ThemeResourcesGalleryPage()),
-            Entry("Material Symbols", "icons glyph copy symbols", SymbolsNav, () => new SymbolGalleryPage()),
-            Entry("Motion", "animation ripple spring easing", MotionNav, () => new MotionGalleryPage()),
-            Entry("Banner", "banner message action persistent dismiss", BannerNav, () => new BannerGalleryPage()),
-            Entry("Data table", "data table sort column header rows", DataTableNav, () => new DataTableGalleryPage()),
-            Entry("Paginated table", "paginated data table rows per page pagination", PaginatedTableNav, () => new PaginatedDataTableGalleryPage()),
-            Entry("Pagination", "pagination pager page numbers dots carousel prev next", PaginationNav, () => new PaginationGalleryPage()),
-            Entry("Dismissible", "dismissible swipe to dismiss restore slidable", DismissibleNav, () => new DismissibleGalleryPage()),
-            Entry("Expansion panels", "expansion panel accordion expand collapse", ExpansionPanelNav, () => new ExpansionPanelGalleryPage()),
-            Entry("Grid splitter", "grid splitter divider resize pane row column preview equalize", GridSplitterNav, () => new GridSplitterGalleryPage()),
-            Entry("Grid tiles", "grid tile bar media footer favorite", GridTileNav, () => new GridTileGalleryPage()),
-            Entry("Pull to refresh", "refresh indicator pull to refresh swipe reload", RefreshNav, () => new RefreshIndicatorGalleryPage()),
-            Entry("Reorderable list", "reorderable list drag reorder move up down", ReorderableListNav, () => new ReorderableListGalleryPage()),
-            Entry("Stepper", "stepper wizard steps flow continue", StepperNav, () => new StepperGalleryPage()),
-            Entry("Form validation", "form validation field required submit autovalidate", FormValidationNav, () => new FormValidationGalleryPage()),
-            Entry("Simple dialog", "simple dialog choice list account modal", SimpleDialogNav, () => new SimpleDialogGalleryPage()),
-            Entry("About and licenses", "about dialog licenses legalese open source", AboutDialogNav, () => new AboutDialogGalleryPage()),
-            Entry("Picker restoration", "restoration restore picker state save process death", PickerRestoreNav, () => new PickerRestorationGalleryPage()),
-            Entry("Draggable sheet", "draggable scrollable sheet extent snap drag", DraggableSheetNav, () => new DraggableSheetGalleryPage()),
-            Entry("Keyboard avoidance", "keyboard avoidance soft inset viewport focus scroll", KeyboardAvoidNav, () => new KeyboardAvoidanceGalleryPage()),
-            Entry("Adaptive controls", "adaptive switch progress cupertino ios platform", AdaptiveControlsNav, () => new AdaptiveControlsGalleryPage()),
-            Entry("Focus, shortcut, Hero", "focus traversal shortcut keybinding hero transition", FocusHeroNav, () => new FocusShortcutHeroGalleryPage())
+            Entry("Android settings", AndroidSettingsNav, () => new AndroidSettingsSamplePage()),
+            Entry("Clock app", ClockNav, () => new ClockSamplePage()),
+            Entry("Tasks & todo", TasksNav, () => new TasksSamplePage()),
+            Entry("Buttons", ButtonNav, () => new ButtonGalleryPage()),
+            Entry("Icon buttons", IconButtonNav, () => new IconButtonGalleryPage()),
+            Entry("FABs", FabNav, () => new FabGalleryPage()),
+            Entry("App bars", AppBarNav, () => new AppBarGalleryPage()),
+            Entry("Badges", BadgeNav, () => new BadgeGalleryPage()),
+            Entry("Breadcrumbs", BreadcrumbNav, () => new BreadcrumbGalleryPage()),
+            Entry("Text fields", TextFieldNav, () => new TextBoxGalleryPage()),
+            Entry("Checkbox", CheckBoxNav, () => new CheckBoxGalleryPage()),
+            Entry("Radio buttons", RadioButtonNav, () => new RadioButtonGalleryPage()),
+            Entry("Combo box", ComboBoxNav, () => new ComboBoxGalleryPage()),
+            Entry("Carousel", CarouselNav, () => new CarouselGalleryPage()),
+            Entry("Cards", CardNav, () => new CardGalleryPage()),
+            Entry("Chips", ChipNav, () => new ChipGalleryPage()),
+            Entry("Date and time pickers", PickerNav, () => new PickerGalleryPage()),
+            Entry("File-system picker", FileSystemPickerNav, () => new FileSystemPickerGalleryPage()),
+            Entry("Color picker", ColorPickerNav, () => new ColorPickerGalleryPage()),
+            Entry("Dialogs", DialogNav, () => new DialogGalleryPage()),
+            Entry("Divider", DividerNav, () => new DividerGalleryPage()),
+            Entry("Lists", ListNav, () => new ListGalleryPage()),
+            Entry("Loading", LoadingNav, () => new LoadingGalleryPage()),
+            Entry("Progress", ProgressNav, () => new ProgressGalleryPage()),
+            Entry("Menus", MenuNav, () => new MenuGalleryPage()),
+            Entry("Navigation bar", NavigationBarNav, () => new NavigationBarGalleryPage()),
+            Entry("Navigation drawer", NavigationDrawerNav, () => new NavigationDrawerGalleryPage()),
+            Entry("Adaptive layout", AdaptiveNav, () => new AdaptiveGalleryPage()),
+            Entry("Notifications", NotificationsNav, () => new NotificationsGalleryPage()),
+            Entry("Search", SearchNav, () => new SearchGalleryPage()),
+            Entry("Settings cards", SettingsCardNav, () => new SettingsCardGalleryPage()),
+            Entry("Sheets", SheetNav, () => new SheetGalleryPage()),
+            Entry("Slider", SliderNav, () => new SliderGalleryPage()),
+            Entry("Autocomplete", AutoCompleteNav, () => new AutoCompleteGalleryPage()),
+            Entry("Date range picker", DateRangePickerNav, () => new DateRangePickerGalleryPage()),
+            Entry("Range slider", RangeSliderNav, () => new RangeSliderGalleryPage()),
+            Entry("Responsive content", ResponsiveContentNav, () => new ResponsiveContentGalleryPage()),
+            Entry("Scrolling surface", ScrollViewerNav, () => new ScrollViewerGalleryPage()),
+            Entry("Segmented buttons", SegmentedButtonNav, () => new SegmentedButtonGalleryPage()),
+            Entry("Surfaces and type scale", SurfaceNav, () => new SurfaceGalleryPage()),
+            Entry("Snackbar", SnackbarNav, () => new SnackbarGalleryPage()),
+            Entry("Switch", SwitchNav, () => new SwitchGalleryPage()),
+            Entry("Tabs", TabNav, () => new TabGalleryPage()),
+            Entry("Toolbars", ToolbarNav, () => new ToolbarGalleryPage()),
+            Entry("Tooltips", TooltipNav, () => new TooltipGalleryPage()),
+            Entry("Auto-size text", AutoSizeTextNav, () => new AutoSizeTextDemoPage()),
+            Entry("Confetti", ConfettiNav, () => new ConfettiDemoPage()),
+            Entry("Emoji picker", EmojiPickerNav, () => new EmojiPickerDemoPage()),
+            Entry("Expandable text", ExpandableTextNav, () => new ExpandableTextDemoPage()),
+            Entry("Marquee", MarqueeNav, () => new MarqueeDemoPage()),
+            Entry("Media progress bar", MediaProgressNav, () => new MediaProgressDemoPage()),
+            Entry("Page indicator", PageIndicatorNav, () => new PageIndicatorDemoPage()),
+            Entry("Slide to confirm", SlideToConfirmNav, () => new SlideToConfirmDemoPage()),
+            Entry("Wheel picker", WheelPickerNav, () => new WheelPickerDemoPage()),
+            Entry("Animated text", AnimatedTextNav, () => new AnimatedTextGalleryPage()),
+            Entry("Animation sequence", AnimationSequenceNav, () => new AnimationSequenceGalleryPage()),
+            Entry("Async select", AsyncSelectNav, () => new AsyncSelectGalleryPage()),
+            Entry("Avatar", AvatarNav, () => new AvatarGalleryPage()),
+            Entry("Before and after", BeforeAfterNav, () => new BeforeAfterGalleryPage()),
+            Entry("Calendar", CalendarNav, () => new CalendarGalleryPage()),
+            Entry("Cascader", CascaderNav, () => new CascaderGalleryPage()),
+            Entry("Chart", ChartNav, () => new ChartGalleryPage()),
+            Entry("Chat view", ChatNav, () => new ChatViewGalleryPage()),
+            Entry("Command palette", CommandPaletteNav, () => new CommandPaletteGalleryPage()),
+            Entry("Commit graph", CommitGraphNav, () => new CommitGraphGalleryPage()),
+            Entry("Contribution grid", ContributionGridNav, () => new ContributionGridGalleryPage()),
+            Entry("Data grids", DataGridNav, () => new DataGridGalleryPage()),
+            Entry("Density", DensityNav, () => new DensityGalleryPage()),
+            Entry("Hover cards", HoverCardNav, () => new HoverCardGalleryPage()),
+            Entry("Masked text field", MaskedTextBoxNav, () => new MaskedTextBoxGalleryPage()),
+            Entry("Masonry panel", MasonryNav, () => new MasonryPanelGalleryPage()),
+            Entry("Paged items", PagedItemsNav, () => new PagedItemsGalleryPage()),
+            Entry("PIN input", PinInputNav, () => new PinInputGalleryPage()),
+            Entry("Popover", PopoverNav, () => new PopoverGalleryPage()),
+            Entry("Rating", RatingNav, () => new RatingGalleryPage()),
+            Entry("Result view", ResultViewNav, () => new ResultViewGalleryPage()),
+            Entry("Rich editor", RichEditorNav, () => new RichEditorGalleryPage()),
+            Entry("Docking", DockNav, () => new DockGalleryPage()),
+            Entry("Draggable tabs", DraggableTabsNav, () => new DraggableTabsGalleryPage()),
+            Entry("Markdown", MarkdownNav, () => new MarkdownGalleryPage()),
+            Entry("LiveCharts2 charts", LiveChartsNav, () => new LiveChartsGalleryPage()),
+            Entry("ScottPlot charts", ScottPlotNav, () => new ScottPlotGalleryPage()),
+            Entry("Property grid", PropertyGridNav, () => new PropertyGridGalleryPage()),
+            Entry("Node editor", NodifyMNav, () => new NodifyMGalleryPage()),
+            Entry("Map", MapsuiNav, () => new MapsuiGalleryPage()),
+            Entry("Text editor", TextEditorNav, () => new TextEditorGalleryPage()),
+            Entry("Hex editor", HexEditorNav, () => new HexEditorGalleryPage()),
+            Entry("Skeleton", SkeletonNav, () => new SkeletonGalleryPage()),
+            Entry("Slidable item", SlidableNav, () => new SlidableItemGalleryPage()),
+            Entry("Spin kit", SpinKitNav, () => new SpinKitGalleryPage()),
+            Entry("Staggered panel", StaggeredPanelNav, () => new StaggeredPanelGalleryPage()),
+            Entry("Tag input", TagInputNav, () => new TagInputGalleryPage()),
+            Entry("Timeline", TimelineNav, () => new TimelineGalleryPage()),
+            Entry("Transfer", TransferNav, () => new TransferGalleryPage()),
+            Entry("Tree view", TreeViewNav, () => new TreeViewGalleryPage()),
+            Entry("Waterfall", WaterfallNav, () => new WaterfallGalleryPage()),
+            Entry("Waveform", WaveformNav, () => new WaveformGalleryPage()),
+            Entry("Floating window", FloatingWindowNav, () => new FloatingWindowGalleryPage()),
+            Entry("Signature pad", SignaturePadNav, () => new SignaturePadGalleryPage()),
+            Entry("Borderless windows", BorderlessWindowNav, () => new BorderlessWindowGalleryPage()),
+            Entry("Numeric input", NumericNav, () => new NumericGalleryPage()),
+            Entry("Theme Lab", ThemeResourcesNav, () => new ThemeResourcesGalleryPage()),
+            Entry("Material Symbols", SymbolsNav, () => new SymbolGalleryPage()),
+            Entry("Motion", MotionNav, () => new MotionGalleryPage()),
+            Entry("Banner", BannerNav, () => new BannerGalleryPage()),
+            Entry("Data table", DataTableNav, () => new DataTableGalleryPage()),
+            Entry("Paginated table", PaginatedTableNav, () => new PaginatedDataTableGalleryPage()),
+            Entry("Pagination", PaginationNav, () => new PaginationGalleryPage()),
+            Entry("Dismissible", DismissibleNav, () => new DismissibleGalleryPage()),
+            Entry("Expansion panels", ExpansionPanelNav, () => new ExpansionPanelGalleryPage()),
+            Entry("Grid splitter", GridSplitterNav, () => new GridSplitterGalleryPage()),
+            Entry("Grid tiles", GridTileNav, () => new GridTileGalleryPage()),
+            Entry("Pull to refresh", RefreshNav, () => new RefreshIndicatorGalleryPage()),
+            Entry("Reorderable list", ReorderableListNav, () => new ReorderableListGalleryPage()),
+            Entry("Stepper", StepperNav, () => new StepperGalleryPage()),
+            Entry("Form validation", FormValidationNav, () => new FormValidationGalleryPage()),
+            Entry("Simple dialog", SimpleDialogNav, () => new SimpleDialogGalleryPage()),
+            Entry("About and licenses", AboutDialogNav, () => new AboutDialogGalleryPage()),
+            Entry("Picker restoration", PickerRestoreNav, () => new PickerRestorationGalleryPage()),
+            Entry("Draggable sheet", DraggableSheetNav, () => new DraggableSheetGalleryPage()),
+            Entry("Keyboard avoidance", KeyboardAvoidNav, () => new KeyboardAvoidanceGalleryPage()),
+            Entry("Adaptive controls", AdaptiveControlsNav, () => new AdaptiveControlsGalleryPage()),
+            Entry("Focus, shortcut, Hero", FocusHeroNav, () => new FocusShortcutHeroGalleryPage())
         ];
         Array.Sort(_galleryIndex, static (left, right) =>
             StringComparer.OrdinalIgnoreCase.Compare(left.Title, right.Title));
@@ -198,7 +209,7 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
         // The shell observes handled events only to chain at an inner scroller's boundary.
         PageScroll.AddHandler(InputElement.PointerWheelChangedEvent, OnPagePointerWheel,
             RoutingStrategies.Bubble, handledEventsToo: true);
-        Navigate(new ComponentsOverviewGalleryPage(), ComponentsOverviewNav, ComponentsTopNav);
+        Navigate(() => new ComponentsOverviewGalleryPage(), ComponentsOverviewNav, ComponentsTopNav);
         Dispatcher.UIThread.Post(() =>
         {
             GalleryLocalization.Apply(this, _culture);
@@ -206,8 +217,8 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
         });
     }
 
-    private static GalleryIndexEntry Entry(string title, string keywords, MdButton button, Func<Control> factory) =>
-        new(title, keywords, button, factory);
+    private static GalleryIndexEntry Entry(string title, MdButton button, Func<Control> factory) =>
+        new(title, button, factory);
 
     /// <summary>
     /// Titles of every indexed page, in index order. The components overview page links to pages
@@ -221,136 +232,145 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
     {
         var entry = _galleryIndex.FirstOrDefault(candidate => string.Equals(candidate.Title, title, StringComparison.Ordinal));
         if (entry is null) return false;
-        Navigate(entry.Factory(), entry.Button, ComponentsTopNav);
+        Navigate(entry.Factory, entry.Button, ComponentsTopNav);
         return true;
     }
 
-    private void ShowGetStarted(object? s, RoutedEventArgs e) => Navigate(new GettingStartedGalleryPage(), null, GetStartedTopNav);
-    private void ShowDevelop(object? s, RoutedEventArgs e) => Navigate(new DeveloperGalleryPage(), null, DevelopTopNav);
-    private void ShowFoundations(object? s, RoutedEventArgs e) => Navigate(new ThemeResourcesGalleryPage(), ThemeResourcesNav, FoundationsTopNav);
-    private void ShowStyles(object? s, RoutedEventArgs e) => Navigate(new StylesGalleryPage(), null, StylesTopNav);
-    private void ShowComponents(object? s, RoutedEventArgs e) => Navigate(new ComponentsOverviewGalleryPage(), ComponentsOverviewNav, ComponentsTopNav);
+    private void ShowGetStarted(object? s, RoutedEventArgs e) => Navigate(() => new GettingStartedGalleryPage(), null, GetStartedTopNav);
+    private void ShowDevelop(object? s, RoutedEventArgs e) => Navigate(() => new DeveloperGalleryPage(), null, DevelopTopNav);
+    private void ShowFoundations(object? s, RoutedEventArgs e) => Navigate(() => new ThemeResourcesGalleryPage(), ThemeResourcesNav, FoundationsTopNav);
+    private void ShowStyles(object? s, RoutedEventArgs e) => Navigate(() => new StylesGalleryPage(), null, StylesTopNav);
+    private void ShowComponents(object? s, RoutedEventArgs e) => Navigate(() => new ComponentsOverviewGalleryPage(), ComponentsOverviewNav, ComponentsTopNav);
 
-    private void ShowAndroidSettings(object? s, RoutedEventArgs e) => Navigate(new AndroidSettingsSamplePage(), AndroidSettingsNav);
-    private void ShowClock(object? s, RoutedEventArgs e) => Navigate(new ClockSamplePage(), ClockNav);
-    private void ShowTasks(object? s, RoutedEventArgs e) => Navigate(new TasksSamplePage(), TasksNav);
+    private void ShowAndroidSettings(object? s, RoutedEventArgs e) => Navigate(() => new AndroidSettingsSamplePage(), AndroidSettingsNav);
+    private void ShowClock(object? s, RoutedEventArgs e) => Navigate(() => new ClockSamplePage(), ClockNav);
+    private void ShowTasks(object? s, RoutedEventArgs e) => Navigate(() => new TasksSamplePage(), TasksNav);
 
-    private void ShowButtons(object? s, RoutedEventArgs e) => Navigate(new ButtonGalleryPage(), ButtonNav);
-    private void ShowIconButtons(object? s, RoutedEventArgs e) => Navigate(new IconButtonGalleryPage(), IconButtonNav);
-    private void ShowFabs(object? s, RoutedEventArgs e) => Navigate(new FabGalleryPage(), FabNav);
-    private void ShowAppBars(object? s, RoutedEventArgs e) => Navigate(new AppBarGalleryPage(), AppBarNav);
-    private void ShowBadges(object? s, RoutedEventArgs e) => Navigate(new BadgeGalleryPage(), BadgeNav);
-    private void ShowBreadcrumbs(object? s, RoutedEventArgs e) => Navigate(new BreadcrumbGalleryPage(), BreadcrumbNav);
-    private void ShowTextFields(object? s, RoutedEventArgs e) => Navigate(new TextBoxGalleryPage(), TextFieldNav);
-    private void ShowCheckBoxes(object? s, RoutedEventArgs e) => Navigate(new CheckBoxGalleryPage(), CheckBoxNav);
-    private void ShowRadioButtons(object? s, RoutedEventArgs e) => Navigate(new RadioButtonGalleryPage(), RadioButtonNav);
-    private void ShowComboBoxes(object? s, RoutedEventArgs e) => Navigate(new ComboBoxGalleryPage(), ComboBoxNav);
-    private void ShowCarousel(object? s, RoutedEventArgs e) => Navigate(new CarouselGalleryPage(), CarouselNav);
-    private void ShowCards(object? s, RoutedEventArgs e) => Navigate(new CardGalleryPage(), CardNav);
-    private void ShowChips(object? s, RoutedEventArgs e) => Navigate(new ChipGalleryPage(), ChipNav);
-    private void ShowPickers(object? s, RoutedEventArgs e) => Navigate(new PickerGalleryPage(), PickerNav);
-    private void ShowFileSystemPicker(object? s, RoutedEventArgs e) => Navigate(new FileSystemPickerGalleryPage(), FileSystemPickerNav);
-    private void ShowColorPicker(object? s, RoutedEventArgs e) => Navigate(new ColorPickerGalleryPage(), ColorPickerNav);
-    private void ShowDialogs(object? s, RoutedEventArgs e) => Navigate(new DialogGalleryPage(), DialogNav);
-    private void ShowDivider(object? s, RoutedEventArgs e) => Navigate(new DividerGalleryPage(), DividerNav);
-    private void ShowLists(object? s, RoutedEventArgs e) => Navigate(new ListGalleryPage(), ListNav);
-    private void ShowLoading(object? s, RoutedEventArgs e) => Navigate(new LoadingGalleryPage(), LoadingNav);
-    private void ShowProgress(object? s, RoutedEventArgs e) => Navigate(new ProgressGalleryPage(), ProgressNav);
-    private void ShowMenus(object? s, RoutedEventArgs e) => Navigate(new MenuGalleryPage(), MenuNav);
-    private void ShowNavigationBar(object? s, RoutedEventArgs e) => Navigate(new NavigationBarGalleryPage(), NavigationBarNav);
-    private void ShowNavigationDrawer(object? s, RoutedEventArgs e) => Navigate(new NavigationDrawerGalleryPage(), NavigationDrawerNav);
-    private void ShowAdaptive(object? s, RoutedEventArgs e) => Navigate(new AdaptiveGalleryPage(), AdaptiveNav);
+    private void ShowButtons(object? s, RoutedEventArgs e) => Navigate(() => new ButtonGalleryPage(), ButtonNav);
+    private void ShowIconButtons(object? s, RoutedEventArgs e) => Navigate(() => new IconButtonGalleryPage(), IconButtonNav);
+    private void ShowFabs(object? s, RoutedEventArgs e) => Navigate(() => new FabGalleryPage(), FabNav);
+    private void ShowAppBars(object? s, RoutedEventArgs e) => Navigate(() => new AppBarGalleryPage(), AppBarNav);
+    private void ShowBadges(object? s, RoutedEventArgs e) => Navigate(() => new BadgeGalleryPage(), BadgeNav);
+    private void ShowBreadcrumbs(object? s, RoutedEventArgs e) => Navigate(() => new BreadcrumbGalleryPage(), BreadcrumbNav);
+    private void ShowTextFields(object? s, RoutedEventArgs e) => Navigate(() => new TextBoxGalleryPage(), TextFieldNav);
+    private void ShowCheckBoxes(object? s, RoutedEventArgs e) => Navigate(() => new CheckBoxGalleryPage(), CheckBoxNav);
+    private void ShowRadioButtons(object? s, RoutedEventArgs e) => Navigate(() => new RadioButtonGalleryPage(), RadioButtonNav);
+    private void ShowComboBoxes(object? s, RoutedEventArgs e) => Navigate(() => new ComboBoxGalleryPage(), ComboBoxNav);
+    private void ShowCarousel(object? s, RoutedEventArgs e) => Navigate(() => new CarouselGalleryPage(), CarouselNav);
+    private void ShowCards(object? s, RoutedEventArgs e) => Navigate(() => new CardGalleryPage(), CardNav);
+    private void ShowChips(object? s, RoutedEventArgs e) => Navigate(() => new ChipGalleryPage(), ChipNav);
+    private void ShowPickers(object? s, RoutedEventArgs e) => Navigate(() => new PickerGalleryPage(), PickerNav);
+    private void ShowFileSystemPicker(object? s, RoutedEventArgs e) => Navigate(() => new FileSystemPickerGalleryPage(), FileSystemPickerNav);
+    private void ShowColorPicker(object? s, RoutedEventArgs e) => Navigate(() => new ColorPickerGalleryPage(), ColorPickerNav);
+    private void ShowDialogs(object? s, RoutedEventArgs e) => Navigate(() => new DialogGalleryPage(), DialogNav);
+    private void ShowDivider(object? s, RoutedEventArgs e) => Navigate(() => new DividerGalleryPage(), DividerNav);
+    private void ShowLists(object? s, RoutedEventArgs e) => Navigate(() => new ListGalleryPage(), ListNav);
+    private void ShowLoading(object? s, RoutedEventArgs e) => Navigate(() => new LoadingGalleryPage(), LoadingNav);
+    private void ShowProgress(object? s, RoutedEventArgs e) => Navigate(() => new ProgressGalleryPage(), ProgressNav);
+    private void ShowMenus(object? s, RoutedEventArgs e) => Navigate(() => new MenuGalleryPage(), MenuNav);
+    private void ShowNavigationBar(object? s, RoutedEventArgs e) => Navigate(() => new NavigationBarGalleryPage(), NavigationBarNav);
+    private void ShowNavigationDrawer(object? s, RoutedEventArgs e) => Navigate(() => new NavigationDrawerGalleryPage(), NavigationDrawerNav);
+    private void ShowAdaptive(object? s, RoutedEventArgs e) => Navigate(() => new AdaptiveGalleryPage(), AdaptiveNav);
     private void ShowNotifications(object? s, RoutedEventArgs e) =>
-        Navigate(new NotificationsGalleryPage(), s as MdButton ?? NotificationsNav);
-    private void ShowSearch(object? s, RoutedEventArgs e) => Navigate(new SearchGalleryPage(), SearchNav);
-    private void ShowSettingsCard(object? s, RoutedEventArgs e) => Navigate(new SettingsCardGalleryPage(), SettingsCardNav);
-    private void ShowSheets(object? s, RoutedEventArgs e) => Navigate(new SheetGalleryPage(), SheetNav);
-    private void ShowSlider(object? s, RoutedEventArgs e) => Navigate(new SliderGalleryPage(), SliderNav);
-    private void ShowAutoComplete(object? s, RoutedEventArgs e) => Navigate(new AutoCompleteGalleryPage(), AutoCompleteNav);
-    private void ShowDateRangePicker(object? s, RoutedEventArgs e) => Navigate(new DateRangePickerGalleryPage(), DateRangePickerNav);
-    private void ShowRangeSlider(object? s, RoutedEventArgs e) => Navigate(new RangeSliderGalleryPage(), RangeSliderNav);
-    private void ShowResponsiveContent(object? s, RoutedEventArgs e) => Navigate(new ResponsiveContentGalleryPage(), ResponsiveContentNav);
-    private void ShowScrollViewer(object? s, RoutedEventArgs e) => Navigate(new ScrollViewerGalleryPage(), ScrollViewerNav);
-    private void ShowSegmentedButton(object? s, RoutedEventArgs e) => Navigate(new SegmentedButtonGalleryPage(), SegmentedButtonNav);
-    private void ShowSurface(object? s, RoutedEventArgs e) => Navigate(new SurfaceGalleryPage(), SurfaceNav);
-    private void ShowSnackbar(object? s, RoutedEventArgs e) => Navigate(new SnackbarGalleryPage(), SnackbarNav);
-    private void ShowSwitch(object? s, RoutedEventArgs e) => Navigate(new SwitchGalleryPage(), SwitchNav);
-    private void ShowTabs(object? s, RoutedEventArgs e) => Navigate(new TabGalleryPage(), TabNav);
-    private void ShowToolbars(object? s, RoutedEventArgs e) => Navigate(new ToolbarGalleryPage(), ToolbarNav);
-    private void ShowTooltips(object? s, RoutedEventArgs e) => Navigate(new TooltipGalleryPage(), TooltipNav);
-    private void ShowAnimatedText(object? s, RoutedEventArgs e) => Navigate(new AnimatedTextGalleryPage(), AnimatedTextNav);
-    private void ShowAnimationSequence(object? s, RoutedEventArgs e) => Navigate(new AnimationSequenceGalleryPage(), AnimationSequenceNav);
-    private void ShowAsyncSelect(object? s, RoutedEventArgs e) => Navigate(new AsyncSelectGalleryPage(), AsyncSelectNav);
-    private void ShowAvatar(object? s, RoutedEventArgs e) => Navigate(new AvatarGalleryPage(), AvatarNav);
-    private void ShowBeforeAfter(object? s, RoutedEventArgs e) => Navigate(new BeforeAfterGalleryPage(), BeforeAfterNav);
-    private void ShowCalendar(object? s, RoutedEventArgs e) => Navigate(new CalendarGalleryPage(), CalendarNav);
-    private void ShowCascader(object? s, RoutedEventArgs e) => Navigate(new CascaderGalleryPage(), CascaderNav);
-    private void ShowChart(object? s, RoutedEventArgs e) => Navigate(new ChartGalleryPage(), ChartNav);
-    private void ShowChatView(object? s, RoutedEventArgs e) => Navigate(new ChatViewGalleryPage(), ChatNav);
-    private void ShowCommandPalette(object? s, RoutedEventArgs e) => Navigate(new CommandPaletteGalleryPage(), CommandPaletteNav);
-    private void ShowDataGrid(object? s, RoutedEventArgs e) => Navigate(new DataGridGalleryPage(), DataGridNav);
-    private void ShowDensity(object? s, RoutedEventArgs e) => Navigate(new DensityGalleryPage(), DensityNav);
-    private void ShowHoverCard(object? s, RoutedEventArgs e) => Navigate(new HoverCardGalleryPage(), HoverCardNav);
-    private void ShowMasonry(object? s, RoutedEventArgs e) => Navigate(new MasonryPanelGalleryPage(), MasonryNav);
-    private void ShowPagedItems(object? s, RoutedEventArgs e) => Navigate(new PagedItemsGalleryPage(), PagedItemsNav);
-    private void ShowPinInput(object? s, RoutedEventArgs e) => Navigate(new PinInputGalleryPage(), PinInputNav);
-    private void ShowPopover(object? s, RoutedEventArgs e) => Navigate(new PopoverGalleryPage(), PopoverNav);
-    private void ShowRating(object? s, RoutedEventArgs e) => Navigate(new RatingGalleryPage(), RatingNav);
-    private void ShowResultView(object? s, RoutedEventArgs e) => Navigate(new ResultViewGalleryPage(), ResultViewNav);
-    private void ShowRichEditor(object? s, RoutedEventArgs e) => Navigate(new RichEditorGalleryPage(), RichEditorNav);
-    private void ShowDock(object? s, RoutedEventArgs e) => Navigate(new DockGalleryPage(), DockNav);
-    private void ShowDraggableTabs(object? s, RoutedEventArgs e) => Navigate(new DraggableTabsGalleryPage(), DraggableTabsNav);
+        Navigate(() => new NotificationsGalleryPage(), s as MdButton ?? NotificationsNav);
+    private void ShowSearch(object? s, RoutedEventArgs e) => Navigate(() => new SearchGalleryPage(), SearchNav);
+    private void ShowSettingsCard(object? s, RoutedEventArgs e) => Navigate(() => new SettingsCardGalleryPage(), SettingsCardNav);
+    private void ShowSheets(object? s, RoutedEventArgs e) => Navigate(() => new SheetGalleryPage(), SheetNav);
+    private void ShowSlider(object? s, RoutedEventArgs e) => Navigate(() => new SliderGalleryPage(), SliderNav);
+    private void ShowAutoComplete(object? s, RoutedEventArgs e) => Navigate(() => new AutoCompleteGalleryPage(), AutoCompleteNav);
+    private void ShowDateRangePicker(object? s, RoutedEventArgs e) => Navigate(() => new DateRangePickerGalleryPage(), DateRangePickerNav);
+    private void ShowRangeSlider(object? s, RoutedEventArgs e) => Navigate(() => new RangeSliderGalleryPage(), RangeSliderNav);
+    private void ShowResponsiveContent(object? s, RoutedEventArgs e) => Navigate(() => new ResponsiveContentGalleryPage(), ResponsiveContentNav);
+    private void ShowScrollViewer(object? s, RoutedEventArgs e) => Navigate(() => new ScrollViewerGalleryPage(), ScrollViewerNav);
+    private void ShowSegmentedButton(object? s, RoutedEventArgs e) => Navigate(() => new SegmentedButtonGalleryPage(), SegmentedButtonNav);
+    private void ShowSurface(object? s, RoutedEventArgs e) => Navigate(() => new SurfaceGalleryPage(), SurfaceNav);
+    private void ShowSnackbar(object? s, RoutedEventArgs e) => Navigate(() => new SnackbarGalleryPage(), SnackbarNav);
+    private void ShowSwitch(object? s, RoutedEventArgs e) => Navigate(() => new SwitchGalleryPage(), SwitchNav);
+    private void ShowTabs(object? s, RoutedEventArgs e) => Navigate(() => new TabGalleryPage(), TabNav);
+    private void ShowToolbars(object? s, RoutedEventArgs e) => Navigate(() => new ToolbarGalleryPage(), ToolbarNav);
+    private void ShowTooltips(object? s, RoutedEventArgs e) => Navigate(() => new TooltipGalleryPage(), TooltipNav);
+    private void ShowAutoSizeText(object? s, RoutedEventArgs e) => Navigate(() => new AutoSizeTextDemoPage(), AutoSizeTextNav);
+    private void ShowConfetti(object? s, RoutedEventArgs e) => Navigate(() => new ConfettiDemoPage(), ConfettiNav);
+    private void ShowEmojiPicker(object? s, RoutedEventArgs e) => Navigate(() => new EmojiPickerDemoPage(), EmojiPickerNav);
+    private void ShowExpandableText(object? s, RoutedEventArgs e) => Navigate(() => new ExpandableTextDemoPage(), ExpandableTextNav);
+    private void ShowMarquee(object? s, RoutedEventArgs e) => Navigate(() => new MarqueeDemoPage(), MarqueeNav);
+    private void ShowMediaProgress(object? s, RoutedEventArgs e) => Navigate(() => new MediaProgressDemoPage(), MediaProgressNav);
+    private void ShowPageIndicator(object? s, RoutedEventArgs e) => Navigate(() => new PageIndicatorDemoPage(), PageIndicatorNav);
+    private void ShowSlideToConfirm(object? s, RoutedEventArgs e) => Navigate(() => new SlideToConfirmDemoPage(), SlideToConfirmNav);
+    private void ShowWheelPicker(object? s, RoutedEventArgs e) => Navigate(() => new WheelPickerDemoPage(), WheelPickerNav);
+    private void ShowAnimatedText(object? s, RoutedEventArgs e) => Navigate(() => new AnimatedTextGalleryPage(), AnimatedTextNav);
+    private void ShowAnimationSequence(object? s, RoutedEventArgs e) => Navigate(() => new AnimationSequenceGalleryPage(), AnimationSequenceNav);
+    private void ShowAsyncSelect(object? s, RoutedEventArgs e) => Navigate(() => new AsyncSelectGalleryPage(), AsyncSelectNav);
+    private void ShowAvatar(object? s, RoutedEventArgs e) => Navigate(() => new AvatarGalleryPage(), AvatarNav);
+    private void ShowBeforeAfter(object? s, RoutedEventArgs e) => Navigate(() => new BeforeAfterGalleryPage(), BeforeAfterNav);
+    private void ShowCalendar(object? s, RoutedEventArgs e) => Navigate(() => new CalendarGalleryPage(), CalendarNav);
+    private void ShowCascader(object? s, RoutedEventArgs e) => Navigate(() => new CascaderGalleryPage(), CascaderNav);
+    private void ShowChart(object? s, RoutedEventArgs e) => Navigate(() => new ChartGalleryPage(), ChartNav);
+    private void ShowChatView(object? s, RoutedEventArgs e) => Navigate(() => new ChatViewGalleryPage(), ChatNav);
+    private void ShowCommandPalette(object? s, RoutedEventArgs e) => Navigate(() => new CommandPaletteGalleryPage(), CommandPaletteNav);
+    private void ShowDataGrid(object? s, RoutedEventArgs e) => Navigate(() => new DataGridGalleryPage(), DataGridNav);
+    private void ShowDensity(object? s, RoutedEventArgs e) => Navigate(() => new DensityGalleryPage(), DensityNav);
+    private void ShowHoverCard(object? s, RoutedEventArgs e) => Navigate(() => new HoverCardGalleryPage(), HoverCardNav);
+    private void ShowMasonry(object? s, RoutedEventArgs e) => Navigate(() => new MasonryPanelGalleryPage(), MasonryNav);
+    private void ShowPagedItems(object? s, RoutedEventArgs e) => Navigate(() => new PagedItemsGalleryPage(), PagedItemsNav);
+    private void ShowPinInput(object? s, RoutedEventArgs e) => Navigate(() => new PinInputGalleryPage(), PinInputNav);
+    private void ShowPopover(object? s, RoutedEventArgs e) => Navigate(() => new PopoverGalleryPage(), PopoverNav);
+    private void ShowRating(object? s, RoutedEventArgs e) => Navigate(() => new RatingGalleryPage(), RatingNav);
+    private void ShowResultView(object? s, RoutedEventArgs e) => Navigate(() => new ResultViewGalleryPage(), ResultViewNav);
+    private void ShowRichEditor(object? s, RoutedEventArgs e) => Navigate(() => new RichEditorGalleryPage(), RichEditorNav);
+    private void ShowDock(object? s, RoutedEventArgs e) => Navigate(() => new DockGalleryPage(), DockNav);
+    private void ShowDraggableTabs(object? s, RoutedEventArgs e) => Navigate(() => new DraggableTabsGalleryPage(), DraggableTabsNav);
 
-    private void ShowMarkdown(object? s, RoutedEventArgs e) => Navigate(new MarkdownGalleryPage(), MarkdownNav);
+    private void ShowMarkdown(object? s, RoutedEventArgs e) => Navigate(() => new MarkdownGalleryPage(), MarkdownNav);
 
-    private void ShowLiveCharts(object? s, RoutedEventArgs e) => Navigate(new LiveChartsGalleryPage(), LiveChartsNav);
+    private void ShowLiveCharts(object? s, RoutedEventArgs e) => Navigate(() => new LiveChartsGalleryPage(), LiveChartsNav);
 
-    private void ShowScottPlot(object? s, RoutedEventArgs e) => Navigate(new ScottPlotGalleryPage(), ScottPlotNav);
+    private void ShowScottPlot(object? s, RoutedEventArgs e) => Navigate(() => new ScottPlotGalleryPage(), ScottPlotNav);
 
-    private void ShowPropertyGrid(object? s, RoutedEventArgs e) => Navigate(new PropertyGridGalleryPage(), PropertyGridNav);
-    private void ShowNodifyM(object? s, RoutedEventArgs e) => Navigate(new NodifyMGalleryPage(), NodifyMNav);
-    private void ShowMapsui(object? s, RoutedEventArgs e) => Navigate(new MapsuiGalleryPage(), MapsuiNav);
-    private void ShowTextEditor(object? s, RoutedEventArgs e) => Navigate(new TextEditorGalleryPage(), TextEditorNav);
-    private void ShowHexEditor(object? s, RoutedEventArgs e) => Navigate(new HexEditorGalleryPage(), HexEditorNav);
-    private void ShowSkeleton(object? s, RoutedEventArgs e) => Navigate(new SkeletonGalleryPage(), SkeletonNav);
-    private void ShowSlidableItem(object? s, RoutedEventArgs e) => Navigate(new SlidableItemGalleryPage(), SlidableNav);
-    private void ShowSpinKit(object? s, RoutedEventArgs e) => Navigate(new SpinKitGalleryPage(), SpinKitNav);
-    private void ShowStaggeredPanel(object? s, RoutedEventArgs e) => Navigate(new StaggeredPanelGalleryPage(), StaggeredPanelNav);
-    private void ShowTagInput(object? s, RoutedEventArgs e) => Navigate(new TagInputGalleryPage(), TagInputNav);
-    private void ShowTimeline(object? s, RoutedEventArgs e) => Navigate(new TimelineGalleryPage(), TimelineNav);
-    private void ShowTransfer(object? s, RoutedEventArgs e) => Navigate(new TransferGalleryPage(), TransferNav);
-    private void ShowTreeView(object? s, RoutedEventArgs e) => Navigate(new TreeViewGalleryPage(), TreeViewNav);
-    private void ShowWaterfall(object? s, RoutedEventArgs e) => Navigate(new WaterfallGalleryPage(), WaterfallNav);
-    private void ShowWaveform(object? s, RoutedEventArgs e) => Navigate(new WaveformGalleryPage(), WaveformNav);
-    private void ShowFloatingWindow(object? s, RoutedEventArgs e) => Navigate(new FloatingWindowGalleryPage(), FloatingWindowNav);
-    private void ShowSignaturePad(object? s, RoutedEventArgs e) => Navigate(new SignaturePadGalleryPage(), SignaturePadNav);
-    private void ShowBorderlessWindows(object? s, RoutedEventArgs e) => Navigate(new BorderlessWindowGalleryPage(), BorderlessWindowNav);
-    private void ShowNumeric(object? s, RoutedEventArgs e) => Navigate(new NumericGalleryPage(), NumericNav);
-    private void ShowThemeResources(object? s, RoutedEventArgs e) => Navigate(new ThemeResourcesGalleryPage(), ThemeResourcesNav);
-    private void ShowSymbols(object? s, RoutedEventArgs e) => Navigate(new SymbolGalleryPage(), SymbolsNav);
-    private void ShowMotion(object? s, RoutedEventArgs e) => Navigate(new MotionGalleryPage(), MotionNav);
-    private void ShowBanner(object? s, RoutedEventArgs e) => Navigate(new BannerGalleryPage(), BannerNav);
-    private void ShowDataTable(object? s, RoutedEventArgs e) => Navigate(new DataTableGalleryPage(), DataTableNav);
-    private void ShowPaginatedTable(object? s, RoutedEventArgs e) => Navigate(new PaginatedDataTableGalleryPage(), PaginatedTableNav);
-    private void ShowDismissible(object? s, RoutedEventArgs e) => Navigate(new DismissibleGalleryPage(), DismissibleNav);
-    private void ShowExpansionPanels(object? s, RoutedEventArgs e) => Navigate(new ExpansionPanelGalleryPage(), ExpansionPanelNav);
-    private void ShowGridTiles(object? s, RoutedEventArgs e) => Navigate(new GridTileGalleryPage(), GridTileNav);
-    private void ShowGridSplitter(object? s, RoutedEventArgs e) => Navigate(new GridSplitterGalleryPage(), GridSplitterNav);
-    private void ShowRefresh(object? s, RoutedEventArgs e) => Navigate(new RefreshIndicatorGalleryPage(), RefreshNav);
-    private void ShowReorderableList(object? s, RoutedEventArgs e) => Navigate(new ReorderableListGalleryPage(), ReorderableListNav);
-    private void ShowStepper(object? s, RoutedEventArgs e) => Navigate(new StepperGalleryPage(), StepperNav);
-    private void ShowCommitGraph(object? s, RoutedEventArgs e) => Navigate(new CommitGraphGalleryPage(), CommitGraphNav);
-    private void ShowContributionGrid(object? s, RoutedEventArgs e) => Navigate(new ContributionGridGalleryPage(), ContributionGridNav);
-    private void ShowMaskedTextBox(object? s, RoutedEventArgs e) => Navigate(new MaskedTextBoxGalleryPage(), MaskedTextBoxNav);
-    private void ShowPagination(object? s, RoutedEventArgs e) => Navigate(new PaginationGalleryPage(), PaginationNav);
-    private void ShowFormValidation(object? s, RoutedEventArgs e) => Navigate(new FormValidationGalleryPage(), FormValidationNav);
-    private void ShowSimpleDialog(object? s, RoutedEventArgs e) => Navigate(new SimpleDialogGalleryPage(), SimpleDialogNav);
-    private void ShowAboutDialog(object? s, RoutedEventArgs e) => Navigate(new AboutDialogGalleryPage(), AboutDialogNav);
-    private void ShowPickerRestore(object? s, RoutedEventArgs e) => Navigate(new PickerRestorationGalleryPage(), PickerRestoreNav);
-    private void ShowDraggableSheet(object? s, RoutedEventArgs e) => Navigate(new DraggableSheetGalleryPage(), DraggableSheetNav);
-    private void ShowKeyboardAvoid(object? s, RoutedEventArgs e) => Navigate(new KeyboardAvoidanceGalleryPage(), KeyboardAvoidNav);
-    private void ShowAdaptiveControls(object? s, RoutedEventArgs e) => Navigate(new AdaptiveControlsGalleryPage(), AdaptiveControlsNav);
-    private void ShowFocusHero(object? s, RoutedEventArgs e) => Navigate(new FocusShortcutHeroGalleryPage(), FocusHeroNav);
+    private void ShowPropertyGrid(object? s, RoutedEventArgs e) => Navigate(() => new PropertyGridGalleryPage(), PropertyGridNav);
+    private void ShowNodifyM(object? s, RoutedEventArgs e) => Navigate(() => new NodifyMGalleryPage(), NodifyMNav);
+    private void ShowMapsui(object? s, RoutedEventArgs e) => Navigate(() => new MapsuiGalleryPage(), MapsuiNav);
+    private void ShowTextEditor(object? s, RoutedEventArgs e) => Navigate(() => new TextEditorGalleryPage(), TextEditorNav);
+    private void ShowHexEditor(object? s, RoutedEventArgs e) => Navigate(() => new HexEditorGalleryPage(), HexEditorNav);
+    private void ShowSkeleton(object? s, RoutedEventArgs e) => Navigate(() => new SkeletonGalleryPage(), SkeletonNav);
+    private void ShowSlidableItem(object? s, RoutedEventArgs e) => Navigate(() => new SlidableItemGalleryPage(), SlidableNav);
+    private void ShowSpinKit(object? s, RoutedEventArgs e) => Navigate(() => new SpinKitGalleryPage(), SpinKitNav);
+    private void ShowStaggeredPanel(object? s, RoutedEventArgs e) => Navigate(() => new StaggeredPanelGalleryPage(), StaggeredPanelNav);
+    private void ShowTagInput(object? s, RoutedEventArgs e) => Navigate(() => new TagInputGalleryPage(), TagInputNav);
+    private void ShowTimeline(object? s, RoutedEventArgs e) => Navigate(() => new TimelineGalleryPage(), TimelineNav);
+    private void ShowTransfer(object? s, RoutedEventArgs e) => Navigate(() => new TransferGalleryPage(), TransferNav);
+    private void ShowTreeView(object? s, RoutedEventArgs e) => Navigate(() => new TreeViewGalleryPage(), TreeViewNav);
+    private void ShowWaterfall(object? s, RoutedEventArgs e) => Navigate(() => new WaterfallGalleryPage(), WaterfallNav);
+    private void ShowWaveform(object? s, RoutedEventArgs e) => Navigate(() => new WaveformGalleryPage(), WaveformNav);
+    private void ShowFloatingWindow(object? s, RoutedEventArgs e) => Navigate(() => new FloatingWindowGalleryPage(), FloatingWindowNav);
+    private void ShowSignaturePad(object? s, RoutedEventArgs e) => Navigate(() => new SignaturePadGalleryPage(), SignaturePadNav);
+    private void ShowBorderlessWindows(object? s, RoutedEventArgs e) => Navigate(() => new BorderlessWindowGalleryPage(), BorderlessWindowNav);
+    private void ShowNumeric(object? s, RoutedEventArgs e) => Navigate(() => new NumericGalleryPage(), NumericNav);
+    private void ShowThemeResources(object? s, RoutedEventArgs e) => Navigate(() => new ThemeResourcesGalleryPage(), ThemeResourcesNav);
+    private void ShowSymbols(object? s, RoutedEventArgs e) => Navigate(() => new SymbolGalleryPage(), SymbolsNav);
+    private void ShowMotion(object? s, RoutedEventArgs e) => Navigate(() => new MotionGalleryPage(), MotionNav);
+    private void ShowBanner(object? s, RoutedEventArgs e) => Navigate(() => new BannerGalleryPage(), BannerNav);
+    private void ShowDataTable(object? s, RoutedEventArgs e) => Navigate(() => new DataTableGalleryPage(), DataTableNav);
+    private void ShowPaginatedTable(object? s, RoutedEventArgs e) => Navigate(() => new PaginatedDataTableGalleryPage(), PaginatedTableNav);
+    private void ShowDismissible(object? s, RoutedEventArgs e) => Navigate(() => new DismissibleGalleryPage(), DismissibleNav);
+    private void ShowExpansionPanels(object? s, RoutedEventArgs e) => Navigate(() => new ExpansionPanelGalleryPage(), ExpansionPanelNav);
+    private void ShowGridTiles(object? s, RoutedEventArgs e) => Navigate(() => new GridTileGalleryPage(), GridTileNav);
+    private void ShowGridSplitter(object? s, RoutedEventArgs e) => Navigate(() => new GridSplitterGalleryPage(), GridSplitterNav);
+    private void ShowRefresh(object? s, RoutedEventArgs e) => Navigate(() => new RefreshIndicatorGalleryPage(), RefreshNav);
+    private void ShowReorderableList(object? s, RoutedEventArgs e) => Navigate(() => new ReorderableListGalleryPage(), ReorderableListNav);
+    private void ShowStepper(object? s, RoutedEventArgs e) => Navigate(() => new StepperGalleryPage(), StepperNav);
+    private void ShowCommitGraph(object? s, RoutedEventArgs e) => Navigate(() => new CommitGraphGalleryPage(), CommitGraphNav);
+    private void ShowContributionGrid(object? s, RoutedEventArgs e) => Navigate(() => new ContributionGridGalleryPage(), ContributionGridNav);
+    private void ShowMaskedTextBox(object? s, RoutedEventArgs e) => Navigate(() => new MaskedTextBoxGalleryPage(), MaskedTextBoxNav);
+    private void ShowPagination(object? s, RoutedEventArgs e) => Navigate(() => new PaginationGalleryPage(), PaginationNav);
+    private void ShowFormValidation(object? s, RoutedEventArgs e) => Navigate(() => new FormValidationGalleryPage(), FormValidationNav);
+    private void ShowSimpleDialog(object? s, RoutedEventArgs e) => Navigate(() => new SimpleDialogGalleryPage(), SimpleDialogNav);
+    private void ShowAboutDialog(object? s, RoutedEventArgs e) => Navigate(() => new AboutDialogGalleryPage(), AboutDialogNav);
+    private void ShowPickerRestore(object? s, RoutedEventArgs e) => Navigate(() => new PickerRestorationGalleryPage(), PickerRestoreNav);
+    private void ShowDraggableSheet(object? s, RoutedEventArgs e) => Navigate(() => new DraggableSheetGalleryPage(), DraggableSheetNav);
+    private void ShowKeyboardAvoid(object? s, RoutedEventArgs e) => Navigate(() => new KeyboardAvoidanceGalleryPage(), KeyboardAvoidNav);
+    private void ShowAdaptiveControls(object? s, RoutedEventArgs e) => Navigate(() => new AdaptiveControlsGalleryPage(), AdaptiveControlsNav);
+    private void ShowFocusHero(object? s, RoutedEventArgs e) => Navigate(() => new FocusShortcutHeroGalleryPage(), FocusHeroNav);
 
     protected override void OnSizeChanged(SizeChangedEventArgs e)
     {
@@ -488,8 +508,9 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
         else NavigationMenuButton.Focus();
     }
 
-    private void Navigate(Control page, MdButton? selected, MdButton? selectedTopNavigation = null)
+    private void Navigate(Func<Control> factory, MdButton? selected, MdButton? selectedTopNavigation = null)
     {
+        var page = factory();
         foreach (var pair in _responsiveSizeStates)
         {
             pair.Key.Width = pair.Value.Width;
@@ -525,7 +546,7 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
             : ReferenceEquals(selected, ThemeResourcesNav) || ReferenceEquals(selected, SymbolsNav) || ReferenceEquals(selected, MotionNav)
                 ? FoundationsTopNav
                 : ComponentsTopNav;
-        _currentPageType = page.GetType();
+        _currentPageFactory = factory;
         _currentNavigationButton = selected;
         // The M3 site has hierarchical primary and contextual navigation, but only the actual
         // destination receives an active indicator. A contextual leaf therefore clears the
@@ -557,7 +578,7 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
     {
         var match = _galleryIndex.FirstOrDefault(entry => entry.Matches(query));
         if (match is null) return;
-        Navigate(match.Factory(), match.Button);
+        Navigate(match.Factory, match.Button);
         GallerySearch.Text = match.Title;
     }
 
@@ -641,8 +662,10 @@ ScottPlotNav, PropertyGridNav, NodifyMNav, MapsuiNav,
         // Recreate the active page after changing CurrentUICulture. This updates data-bound
         // option collections and runtime-created content that are not present in the visual tree
         // when the localization walker runs (closed popups, dialog pages, and virtualized rows).
-        if (_currentPageType is { } pageType && Activator.CreateInstance(pageType) is Control localizedPage)
-            Navigate(localizedPage, _currentNavigationButton, _currentTopNavigationButton);
+        // The factory is rooted by ordinary code, unlike Activator.CreateInstance(Type): native
+        // AOT can trim reflection metadata even for constructors called directly elsewhere.
+        if (_currentPageFactory is { } factory)
+            Navigate(factory, _currentNavigationButton, _currentTopNavigationButton);
         else if (PageHost.Content is Control page)
             GalleryLocalization.Apply(page, _culture);
     }
@@ -694,14 +717,7 @@ internal enum GalleryBreakpoint
 
 internal readonly record struct ResponsiveSizeState(double Width, double MaxWidth, global::Avalonia.Layout.HorizontalAlignment HorizontalAlignment);
 
-internal sealed record GalleryIndexEntry(string Title, string Keywords, MdButton Button, Func<Control> Factory)
+internal sealed record GalleryIndexEntry(string Title, MdButton Button, Func<Control> Factory)
 {
-    public bool Matches(string query)
-    {
-        if (string.IsNullOrWhiteSpace(query)) return true;
-        return query.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .All(term => Title.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                         Keywords.Contains(term, StringComparison.OrdinalIgnoreCase) ||
-                         Button.Content?.ToString()?.Contains(term, StringComparison.OrdinalIgnoreCase) == true);
-    }
+    public bool Matches(string query) => GallerySearchTerms.Matches(Title, query, Button.Content?.ToString());
 }

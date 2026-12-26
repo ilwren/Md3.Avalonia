@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Md3.Avalonia.Controls;
 using Md3.Avalonia.Gallery.Pages;
 using Md3.Avalonia.Localization;
+using Md3.Avalonia.Notifications;
 
 namespace Md3.Avalonia.Gallery;
 
@@ -20,7 +21,11 @@ namespace Md3.Avalonia.Gallery;
 /// </summary>
 public partial class AndroidGalleryView : UserControl
 {
+    private readonly Func<IMdSystemNotificationService>? _notificationServiceFactory;
+    private readonly Func<Task<bool>>? _requestNotificationPermission;
     private readonly List<MobileGalleryEntry> _galleryIndex = [];
+    private readonly List<TextBlock> _sectionHeaders = [];
+    private TextBlock? _currentSection;
     private object? _overviewPage;
     private string? _currentPageTitle;
     private Control? _currentPage;
@@ -31,8 +36,12 @@ public partial class AndroidGalleryView : UserControl
     internal string? CurrentPageTitle => _currentPageTitle;
     internal MdDialogHost DialogHost => MobileDialogHost;
 
-    public AndroidGalleryView()
+    public AndroidGalleryView() : this(null, null) { }
+
+    internal AndroidGalleryView(Func<IMdSystemNotificationService>? notificationServiceFactory, Func<Task<bool>>? requestNotificationPermission)
     {
+        _notificationServiceFactory = notificationServiceFactory;
+        _requestNotificationPermission = requestNotificationPermission;
         InitializeComponent();
         _overviewPage = MobilePageHost.Content;
         AutomationProperties.SetLandmarkType(MobileDrawer, AutomationLandmarkType.Navigation);
@@ -93,6 +102,7 @@ public partial class AndroidGalleryView : UserControl
         AddPage("Expansion panels", () => new ExpansionPanelGalleryPage());
         AddPage("Form validation", () => new FormValidationGalleryPage());
         AddPage("Grid tiles", () => new GridTileGalleryPage());
+        AddPage("Grid splitter", () => new GridSplitterGalleryPage());
         AddPage("Lists", () => new ListGalleryPage());
         AddPage("Loading", () => new LoadingGalleryPage());
         AddPage("Progress", () => new ProgressGalleryPage());
@@ -117,12 +127,22 @@ public partial class AndroidGalleryView : UserControl
         AddPage("Responsive content", () => new ResponsiveContentGalleryPage());
         AddPage("Scrolling surface", () => new ScrollViewerGalleryPage());
         AddPage("Snackbar", () => new SnackbarGalleryPage());
+        AddPage("Notifications", () => new NotificationsGalleryPage(_notificationServiceFactory, _requestNotificationPermission));
         AddPage("Switch", () => new SwitchGalleryPage());
         AddPage("Tabs", () => new TabGalleryPage());
         AddPage("Toolbars", () => new ToolbarGalleryPage());
         AddPage("Tooltips", () => new TooltipGalleryPage());
 
         AddSection("Extra controls");
+        AddPage("Auto-size text", () => new AutoSizeTextDemoPage());
+        AddPage("Confetti", () => new ConfettiDemoPage());
+        AddPage("Emoji picker", () => new EmojiPickerDemoPage());
+        AddPage("Expandable text", () => new ExpandableTextDemoPage());
+        AddPage("Marquee", () => new MarqueeDemoPage());
+        AddPage("Media progress bar", () => new MediaProgressDemoPage());
+        AddPage("Page indicator", () => new PageIndicatorDemoPage());
+        AddPage("Slide to confirm", () => new SlideToConfirmDemoPage());
+        AddPage("Wheel picker", () => new WheelPickerDemoPage());
         AddPage("Animated text", () => new AnimatedTextGalleryPage());
         AddPage("Animation sequence", () => new AnimationSequenceGalleryPage());
         AddPage("Async select", () => new AsyncSelectGalleryPage());
@@ -181,19 +201,22 @@ public partial class AndroidGalleryView : UserControl
 
     private void AddSection(string title)
     {
-        MobileNavigationItems.Children.Add(new TextBlock
+        var header = new TextBlock
         {
             Text = title,
             Margin = new Thickness(16, 16, 16, 4),
             FontSize = 12,
             FontWeight = global::Avalonia.Media.FontWeight.SemiBold,
             Foreground = this.FindResource("Md.Sys.Color.OnSurfaceVariant.Brush") as global::Avalonia.Media.IBrush
-        });
+        };
+        _currentSection = header;
+        _sectionHeaders.Add(header);
+        MobileNavigationItems.Children.Add(header);
     }
 
     private void AddPage(string title, Func<object?> factory)
     {
-        var entry = new MobileGalleryEntry(title, factory);
+        var entry = new MobileGalleryEntry(title, factory) { SectionHeader = _currentSection };
         _galleryIndex.Add(entry);
         var button = new MdButton
         {
@@ -208,6 +231,67 @@ public partial class AndroidGalleryView : UserControl
         AutomationProperties.SetName(button, title);
         button.Click += NavigateFromDrawer;
         MobileNavigationItems.Children.Add(button);
+    }
+
+    // Match the same vocabulary as desktop, including class names and Chinese aliases. Exact
+    // titles rank first for Enter; alphabetical ordering keeps the compact home list predictable.
+    private List<MobileGalleryEntry> SearchEntries(string query) => _galleryIndex
+        .Where(entry => GallerySearchTerms.Matches(entry.Title, query, entry.NavigationButton?.Content?.ToString()))
+        .OrderBy(entry => string.Equals(entry.Title, query.Trim(), StringComparison.OrdinalIgnoreCase) ? 0 :
+            entry.Title.StartsWith(query.Trim(), StringComparison.OrdinalIgnoreCase) ? 1 : 2)
+        .ThenBy(entry => entry.Title, StringComparer.OrdinalIgnoreCase)
+        .ToList();
+
+    private void DrawerSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (DrawerSearch is null || DrawerSearchStatus is null) return;
+        var text = DrawerSearch.Text ?? string.Empty;
+        if (HomeSearch is not null && HomeSearch.Text != text) HomeSearch.Text = text;
+        var query = text.Trim();
+        var matches = SearchEntries(query);
+        var matched = matches.ToHashSet();
+        foreach (var entry in _galleryIndex)
+            if (entry.NavigationButton is { } button) button.IsVisible = matched.Contains(entry);
+        foreach (var header in _sectionHeaders)
+            header.IsVisible = matches.Any(entry => ReferenceEquals(entry.SectionHeader, header));
+        DrawerSearchStatus.IsVisible = query.Length > 0;
+        DrawerSearchStatus.Text = matches.Count == 0
+            ? GalleryLocalization.Choose("No matching components.", "没有匹配的组件。")
+            : GalleryLocalization.Choose($"{matches.Count} matching pages", $"找到 {matches.Count} 个页面");
+    }
+
+    private void HomeSearchChanged(object? sender, TextChangedEventArgs e)
+    {
+        if (HomeSearch is null || HomeSearchResults is null || HomeSearchStatus is null) return;
+        var text = HomeSearch.Text ?? string.Empty;
+        if (DrawerSearch is not null && DrawerSearch.Text != text) DrawerSearch.Text = text;
+        var query = text.Trim();
+        HomeSearchResults.Children.Clear();
+        HomeSearchStatus.IsVisible = query.Length > 0;
+        if (query.Length == 0) return;
+        var matches = SearchEntries(query);
+        const int limit = 8;
+        HomeSearchStatus.Text = matches.Count == 0
+            ? GalleryLocalization.Choose("No matching components.", "没有匹配的组件。")
+            : matches.Count > limit
+                ? GalleryLocalization.Choose($"Showing {limit} of {matches.Count} pages. Open the menu for all results.", $"显示 {matches.Count} 个页面中的前 {limit} 个；打开菜单查看全部结果。")
+                : GalleryLocalization.Choose($"{matches.Count} matching pages", $"找到 {matches.Count} 个页面");
+        foreach (var entry in matches.Take(limit))
+        {
+            var button = new MdButton { Content = entry.Title, Tag = entry, Variant = MdButtonVariant.Text,
+                HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left };
+            button.Click += NavigateFromDrawer;
+            HomeSearchResults.Children.Add(button);
+        }
+    }
+
+    private void DrawerSearchSubmitted(object? sender, string query) => NavigateSearchResult(query);
+    private void HomeSearchSubmitted(object? sender, string query) => NavigateSearchResult(query);
+
+    private void NavigateSearchResult(string query)
+    {
+        if (string.IsNullOrWhiteSpace(query)) return;
+        if (SearchEntries(query).FirstOrDefault() is { } entry) Navigate(entry);
     }
 
     private void NavigateFromDrawer(object? sender, RoutedEventArgs e)
@@ -241,6 +325,10 @@ public partial class AndroidGalleryView : UserControl
 
     private Control CreateMobileViewport(Control page)
     {
+        // The cached overview is already a scroll viewer and owns its own content margins.
+        // Re-wrapping it retains the old wrapper as a logical parent on the next visit and
+        // can also attempt to parent it twice when Home is selected while already on Home.
+        if (page is ScrollViewer) return page;
         page.Margin = new Thickness(16, 14, 16, 24);
         if (page is UserControl userPage &&
             (userPage.Content is ScrollViewer ||
@@ -378,6 +466,7 @@ public partial class AndroidGalleryView : UserControl
     private sealed record MobileGalleryEntry(string Title, Func<object?> Factory)
     {
         public MdButton? NavigationButton { get; set; }
+        public TextBlock? SectionHeader { get; init; }
     }
 
     private readonly record struct MobileControlSizeState(

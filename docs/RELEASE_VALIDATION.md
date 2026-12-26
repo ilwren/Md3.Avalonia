@@ -18,6 +18,7 @@ Automated baseline date: 2026-10-12
 | Dynamic color | golden seed vectors, arbitrary seed/variant, contrast pairs, JSON round-trip | Pass |
 | Trim analysis | CI/package build with `EnableTrimAnalyzer` on the six `0.4.5-preview.1` baseline packages | 0 IL2xxx warnings; every suppression carries a written justification |
 | Native AOT file-system picker | `bash scripts/publish-gallery-aot.sh --rid linux-x64 --smoke-scenario file-system-picker` | Native executable stays alive and its in-process scenario verifies the real Gallery page, picker template, directory filtering, selection and path confirmation before writing the required success marker |
+| Native AOT emoji picker | `bash scripts/publish-gallery-aot.sh --rid linux-x64 --smoke-scenario emoji-picker` | Native Gallery loads the real emoji picker, filters a sample and verifies selection, recents and the Gallery host callback; a success marker is required |
 | Trim escape hatches | `MdTrimmingTests` | Selector delegates on `MdDataGrid`, `MdAsyncSelect` and `MdSearchView` return without reflection; `IsTrimmable` present on shipped assemblies |
 | Responsive Gallery | 599/600/839/840/1199/1200/1599/1600 boundary behavior | Pass |
 | Visual directions/themes | LTR/RTL, Light/Dark, Standard/Medium/High | Render without exception |
@@ -60,12 +61,33 @@ Keep these scenarios in the headless suite; a generic focused-control drag or a 
 
 Picker stale-field behavior and Cascader label/dropdown clipping have headless/CI coverage, but their actual desktop appearance still requires manual confirmation. The SimpleDialog black scrim must still be checked against the full native window, and the NumericBox wheel contract must still be checked with real desktop event routing. Do not infer desktop sign-off from any of these headless results.
 
+The Gallery's custom window-parts example also needs a physical desktop check: drag the client
+region, use each caption action, and resize from the marked bottom-right grip. The headless test
+exercises the parts' adapter calls with targeted routed events; headless hit-testing reported the
+outer `PART_WindowFrame` instead of the nested region and therefore does **not** establish that
+real platform pointer hit-testing works. Record the OS, window system, scaling and result below.
+
+The Cupertino-inspired adaptive switch needs real iOS/macOS and desktop validation: check mouse,
+touch, keyboard, focus, RTL, light/dark and high-contrast themes, dynamic motion settings and a
+system screen reader. The Gallery is not evidence of native Apple control parity or iOS delivery.
+
+The integer wheel picker needs physical mouse, touch and pen validation on desktop and Android:
+check slow drag, flick, pause, reverse, boundaries, mid-flight re-grab and interference from the
+parent scroll view. Check Reduced/None motion and screen-reader value announcements. Deterministic
+headless gesture and timer tests cannot establish native touch routing or subjective feel.
+
+The slide-to-confirm inertia also needs a physical mouse and touch check on desktop and Android:
+compare quick/slow drags, a pause before release, direction reversals and RTL; verify the thumb can
+be re-grabbed while returning, stays inside the track, and a below-threshold flick never confirms.
+Check that Reduced/None motion snaps and that confirming produces one immediate action. Record device,
+OS and results; timestamped headless routed-event tests do not establish physical feel or touch routing.
+
 ## Manual platform matrix — not signed in this environment
 
 Do not mark an item complete without recording device/OS, assistive technology version, tester and date. The System notifications item is a follow-up gate for the new `0.4.6-preview.1` Notifications package; it is not evidence from the historical `0.4.5-preview.1` release.
 
 - [ ] Windows x64: pointer, keyboard-only, 100/150/200% scale, Narrator. Recheck BorderlessWindow maximize/restore and `WindowDecorations.Full` state changes on Avalonia 12.0.0 (the fix described for 12.1 is not in this baseline). Specifically recheck `MdBeforeAfter` at 150%: the latest report on `22488b5` showed Position 0.5 with the horizontal/vertical handle at the left/top and a first-drag jump; no desktop sign-off yet. Also verify the SimpleDialog black scrim covers the entire native window, and that `MdNumericBox` steps only while focused while an unfocused wheel scrolls the outer page.
-- [ ] System notifications: verify the Windows 11 24H2 Gallery's first-run per-user shortcut/AUMID registration, toast delivery, and notification settings; macOS delivery/attribution; Linux X11 and Wayland using the direct `libnotify` backend; Android API 32 vs 33+ with permission denied/granted, channel settings, and app-specific small icon. This package still needs platform sign-off.
+- [ ] System notifications: verify the Windows 11 24H2 Gallery's first-run per-user shortcut/AUMID registration, toast delivery, and notification settings; macOS delivery/attribution; Linux X11 and Wayland using the direct `libnotify` backend; Android API 32 vs 33+ with permission denied/granted, repeat attempts and activity recreation, channel settings, and app-specific small icon. The Gallery now requests Android 13+ runtime permission on send and resolves the Android-specific backend, but build and headless coverage do not prove device delivery. This package still needs platform sign-off.
 - [ ] Windows ARM64: launch, Gallery navigation, popup/picker/dialog smoke.
 - [ ] macOS Apple Silicon: keyboard, trackpad, VoiceOver, Light/Dark/System.
 - [ ] Linux x64: Wayland/X11 launch, keyboard, Orca, font fallback.
@@ -77,3 +99,11 @@ Do not mark an item complete without recording device/OS, assistive technology v
 ## Embedded official font gate
 
 The repository contains the complete Google Material Symbols Rounded variable TTF and a real-outline Lite subset. `scripts/verify-fonts.py` pins upstream commit `737e3324305806514d7909874fa1818ae1808232`, the full-font SHA-256, the deterministic Lite SHA-256, required variable-font tables, and minimum glyph counts. CI and both packaging scripts run this check; missing, placeholder, or substituted fonts fail before compilation. Both icon packages embed the applicable font and Apache-2.0 license. No look-alike Unicode fallback is used.
+
+### Adaptive progress device checks
+
+Validate the Cupertino-inspired indeterminate spokes on actual iOS/macOS and the Material fallback
+on other platforms, including theme contrast, size, reduced motion, hide/show and reattachment.
+Switch to determinate mode and verify the numeric value and ring; with screen readers check that
+indeterminate loading has no misleading numeric value and determinate progress is announced.
+This is an Avalonia approximation, not a native Apple widget or pixel-exact Flutter rendering.

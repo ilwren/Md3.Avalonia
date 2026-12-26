@@ -3,7 +3,6 @@
   "purpose": "Frozen provenance for every external source the Md3.Avalonia conformance harness treats as an oracle. This file is referenced by README.md, the design specification, THIRD-PARTY-NOTICES.md and docs/FLUTTER_PARITY_STATUS.md.",
   "captured_at": "2026-10-04",
   "not_a_certification": "Provenance only. Nothing in this file asserts Material Design or Flutter compliance; see docs/SPEC_VERIFICATION.md for what each verification layer can and cannot prove.",
-
   "material_design_3": {
     "edition": "Material Design 3 / M3 Expressive web guidance",
     "note": "m3.material.io is mutable and client-rendered. Each URL is therefore paired with a retrieval date, and re-baselining requires an explicit change to this file plus spec-snapshot/tokens.json.",
@@ -37,7 +36,6 @@
       "breakpoints": "https://m3.material.io/foundations/layout/applying-layout/window-size-classes"
     }
   },
-
   "androidx_compose_material3": {
     "note": "Generated token constants are the highest-fidelity machine-readable form of the published values. scripts/sync-spec-tokens.py parses these files to regenerate spec-snapshot/tokens.json.",
     "repository": "https://github.com/androidx/androidx",
@@ -74,14 +72,12 @@
       "StandardMotionTokens.kt"
     ]
   },
-
   "material_web": {
     "note": "Secondary cross-check for component tokens exposed as CSS custom properties.",
     "repository": "https://github.com/material-components/material-web",
     "package": "@material/web",
     "token_root": "tokens"
   },
-
   "flutter": {
     "channel": "stable",
     "version": "3.47.6",
@@ -90,7 +86,6 @@
     "api_docs": "https://api.flutter.dev/flutter/material/material-library.html",
     "note": "Used only for the explicitly scoped parity table in docs/FLUTTER_PARITY_STATUS.md. Flutter-only widgets are never counted as official Material 3 components."
   },
-
   "fonts": {
     "family": "Material Symbols Rounded",
     "repository": "https://github.com/google/material-design-icons",
@@ -98,12 +93,84 @@
     "license": "Apache-2.0",
     "verifier": "scripts/verify-fonts.py"
   },
-
   "avalonia": {
     "version": "12.0.0",
     "api_docs": "https://api-docs.avaloniaui.net/"
   },
-
+  "ecosystem_research": {
+    "emoji_picker_flutter": {
+      "version": "4.5.4",
+      "repository": "https://github.com/Fintasys/emoji_picker_flutter",
+      "commit": "6b74e4e5b7f43560aaac72e84f19c9771fe55841",
+      "documentation": "https://github.com/Fintasys/emoji_picker_flutter/blob/6b74e4e5b7f43560aaac72e84f19c9771fe55841/README.md",
+      "license": "MIT",
+      "note": "Documentation, metadata and license only; independent picker implementation, no source, dataset or font copied."
+    },
+    "smooth_page_indicator": {
+      "version": "3.0.0",
+      "repository": "https://github.com/Milad-Akarie/smooth_page_indicator",
+      "commit": "bb6402dd2d94dc8f44ec3f13b580d7148354884e",
+      "documentation": "https://github.com/Milad-Akarie/smooth_page_indicator/blob/bb6402dd2d94dc8f44ec3f13b580d7148354884e/README.md",
+      "license": "MIT",
+      "disposition": "Documentation-only behavioral reference for independently implemented MdPageIndicator; no Dart source or assets copied."
+    },
+    "confetti": {
+      "version": "0.7.0",
+      "repository": "https://github.com/funwithflutter/flutter_confetti",
+      "commit": "736dd344a4f6a9d38a45d937964544e1bb741c7e",
+      "documentation": "https://github.com/funwithflutter/flutter_confetti/blob/736dd344a4f6a9d38a45d937964544e1bb741c7e/README.md",
+      "license": "MIT",
+      "note": "Public documentation, metadata and license only; independent Avalonia implementation. Repository metadata reports 0.7.0 despite the merge message mentioning 0.8.0."
+    },
+    "marquee": {
+      "version": "2.3.0",
+      "repository": "https://github.com/MarcelGarus/marquee",
+      "commit": "06a6cb1072f151a4053d17e8f613765b797daf69",
+      "documentation": "https://github.com/MarcelGarus/marquee/blob/06a6cb1072f151a4053d17e8f613765b797daf69/README.md",
+      "license": "MIT",
+      "note": "Public documentation, metadata and license only; independent Avalonia implementation."
+    },
+    "readmore": {
+      "version": "3.0.0",
+      "repository": "https://github.com/jonataslaw/readmore",
+      "commit": "d6c6c5fc44a34139465bd4ea4c7868ce9834174f",
+      "documentation": "https://github.com/jonataslaw/readmore/blob/d6c6c5fc44a34139465bd4ea4c7868ce9834174f/README.md",
+      "license": "MIT",
+      "note": "Public documentation, metadata and license only; independent Avalonia implementation."
+    },
+    "auto_size_text": {
+      "version": "3.0.0",
+      "repository": "https://github.com/simc/auto_size_text",
+      "commit": "2178f0821132636bc4f0dea1bc4d40a889d8249b",
+      "documentation": "https://github.com/simc/auto_size_text/blob/2178f0821132636bc4f0dea1bc4d40a889d8249b/README.md",
+      "license": "MIT",
+      "note": "Public documentation, metadata and license only; independent Avalonia implementation."
+    },
+    "audio_video_progress_bar": {
+      "version": "2.0.2",
+      "repository": "https://github.com/suragch/audio_video_progress_bar",
+      "commit": "a8d21089c529d3872002863eaf8917ef0937e72f",
+      "documentation": "https://github.com/suragch/audio_video_progress_bar/blob/a8d21089c529d3872002863eaf8917ef0937e72f/README.md",
+      "license": "MIT",
+      "disposition": "Documentation-only behavioral reference for independently implemented MdMediaProgressBar; no Dart source or assets copied."
+    },
+    "slide_to_act": {
+      "version": "2.0.2",
+      "repository": "https://github.com/muhammadtalhasultan/flutter-slide-to-act",
+      "commit": "36deeafa3810d8bb88f2e533aa365b59f177b54a",
+      "documentation": "https://github.com/muhammadtalhasultan/flutter-slide-to-act/blob/36deeafa3810d8bb88f2e533aa365b59f177b54a/README.md",
+      "license": "MIT",
+      "note": "Public documentation, metadata and license only; independently implemented slide confirmation, no Dart source or assets copied."
+    },
+    "numberpicker": {
+      "version": "2.1.2",
+      "repository": "https://github.com/MarcinusX/NumberPicker",
+      "commit": "566ab314da385d76df0405c990bd4d5ad6562dcc",
+      "documentation": "https://github.com/MarcinusX/NumberPicker/blob/566ab314da385d76df0405c990bd4d5ad6562dcc/README.md",
+      "license": "BSD-2-Clause",
+      "note": "Public documentation, metadata and license only; independently implemented bounded integer wheel subset."
+    }
+  },
   "claim_policy": {
     "source_scan_is_compliance_evidence": false,
     "headless_test_is_platform_test": false,

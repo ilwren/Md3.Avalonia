@@ -1305,7 +1305,7 @@ Every public enum and its members are listed below. To print the current member 
 | `MdDataTableSortDirection` | `None` · `Ascending` · `Descending` |
 | `MdDatePickerMode` | `Docked` · `Modal` |
 | `MdDialogVariant` | `Basic` · `FullScreen` |
-| `MdDismissDirection` | `Horizontal` · `StartToEnd` · `EndToStart` |
+| `MdDismissDirection` | `Horizontal` · `StartToEnd` · `EndToStart` · `Vertical` · `Up` · `Down` |
 | `MdExtendedFabSize` | `Small` · `Medium` · `Large` |
 | `MdFabAlignment` | `End` · `Start` · `Right` · `Left` |
 | `MdFabColor` | `PrimaryContainer` · `SecondaryContainer` · `TertiaryContainer` · `Primary` · `Secondary` · `Tertiary` |
@@ -1381,6 +1381,280 @@ Every public enum and its members are listed below. To print the current member 
 | `MdTransferLayoutMode` | `Auto` · `Standard` · `Compact` |
 | `MdVisibilityTransition` | `Fade` · `ExpandVertical` · `ExpandHorizontal` · `Scale` · `SlideAndFade` |
 
+
+
+
+
+## Slide to confirm (Extra)
+
+`MdSlideToConfirm` is a one-shot action, not a range slider. Press its thumb, drag from logical
+start toward end, and release at or beyond `Threshold` (default 0.8, coerced to 0.1–1; non-finite
+values use 0.8). Clicking the track does not confirm. On release, the thumb carries its recent
+drag velocity into an interruptible spring toward the appropriate end; its visible progress stays
+within the track. Only the position at release determines confirmation: a fast flick below the
+threshold cannot confirm, even if momentum carries the thumb farther. `MdMotion.Scheme` Reduced and
+None snap immediately. Keyboard, automation and programmatic state changes remain immediate, as does
+reset. Direction follows `FlowDirection`. Capture loss, disabling, direction changes and detachment
+cancel an active gesture.
+
+Each successful pointer release, Enter/Space, automation Invoke or explicit `Confirm()` sets
+`IsConfirmed` and raises `Confirmed` once; further attempts return false or, for automation, reject
+Invoke until `Reset()` is called. `IsConfirmed` is two-way bindable; host changes synchronize the
+visual without raising the event. `Progress` and `IsDragging` are read-only. `Text` and
+`ConfirmedText` default to localized English/Chinese strings; set an action-specific label, or use
+`AutomationProperties.Name` for a distinct accessible name. The peer exposes a button with Invoke, retaining the action name and reporting completion via item status.
+Track, progress, thumb and arrow brushes use scoped Material resources and can be overridden.
+
+This control is **not a security boundary**: keyboard, automation and `Confirm()` deliberately do not
+require dragging. The host owns authorization, validation, asynchronous work and any extra consent.
+No command, async busy state, arbitrary template, haptics or Flutter API/visual parity is provided.
+
+```xml
+<eco:MdSlideToConfirm Text="Submit order" IsConfirmed="{Binding Submitted}"
+                      Confirmed="OnOrderConfirmed" />
+```
+
+## Emoji picker (Extra)
+
+`MdEmojiPicker` displays a small manually curated set of 16 examples. Set `ItemsSource` to a
+collection of `MdEmojiItem(Emoji, Name, Category, Keywords, ChineseName)` to replace it; null
+restores the sample and an empty collection means no results. The text can be a multi-scalar sequence;
+the picker does not validate Unicode or ship a comprehensive catalog. An observable collection is
+monitored while attached; change it on the UI thread. Entries are immutable. For non-observable
+sources, replace the source to refresh. Platform font availability and color-glyph rendering vary;
+`EmojiFontFamily` optionally selects a host-provided font, with no font bundled by the control.
+
+`SearchText` filters text, both names, keywords and category by case-insensitive substring.
+`SelectedCategory` is an exact host-defined category key (null/empty = all); `IsRecentView` shows
+recent entries instead. Category identifiers `Faces`, `Hands`, `Symbols`, `Celebration` and `Nature`
+are localized in the category bar; other identifiers are shown verbatim. Search matches both English
+and optional Chinese item names. Buttons expose a human-readable accessible name and keyboard Tab/
+Enter operation. Hosts should provide localized names for their own entries.
+
+Each user choice updates two-way `SelectedEmoji` and raises `EmojiSelected`, including repeated
+choices. Programmatic changes do not raise that event or add to recents. The host inserts or copies
+the returned text; the picker does not manipulate text fields or the clipboard. `RecentEmoji` is a
+most-recent-first, deduplicated per-instance snapshot, limited by `RecentLimit` (24, 0–100);
+`ClearRecents()` empties it. Recents are not persisted and only entries still in the catalog appear
+in the recent view. Search also applies to the recent view.
+
+`MaxVisibleItems` (120, 1–500) limits realized buttons; `ResultCount` counts all matches and the UI
+reports truncation. This is not a virtualized catalog. No skin-tone chooser, automatic font coverage
+check, history persistence, text insertion, or Flutter API/visual parity is provided.
+
+```xml
+<eco:MdEmojiPicker ItemsSource="{Binding EmojiItems}" EmojiSelected="OnEmojiSelected" />
+```
+
+## Adaptive switch
+
+`MdAdaptiveSwitch.Platform` chooses `Material`, `Cupertino`, or `Automatic`. Automatic uses the
+Cupertino-inspired track and thumb on iOS and macOS, and Material elsewhere. The Cupertino-inspired
+visual keeps a 48-DIP-high interactive target, follows the inherited motion scheme and uses Material
+theme colors. It retains Avalonia toggle, command, keyboard and automation behavior. It is not a
+native platform control and does not claim iOS or Flutter pixel/gesture parity. `ShowIcons` applies
+to the Material presentation only.
+
+`MdAdaptiveProgressIndicator` defaults to indeterminate. Automatic selects Cupertino on iOS and macOS,
+Material elsewhere; `Platform` can override it. Cupertino indeterminate progress draws a 12-spoke
+activity indicator using the Material primary color. Determinate progress (`IsIndeterminate="False"`)
+retains the numeric ring and honors `Minimum`, `Maximum`, and `Value`. Standard/Expressive motion
+animates the activity indicator; Reduced/None keeps a static indicator. It stops while detached,
+hidden or disabled. The wrapper exposes one progress automation node: a read-only range when
+determinate, and a localized loading status without a numeric range when indeterminate. Set an
+accessible name or item status for the operation. This is an Avalonia approximation, not a native
+Apple widget or a pixel-exact Flutter/iOS implementation.
+
+## Integer wheel picker (Extra)
+
+`MdWheelPicker` selects a bounded integer using five visible rows. `Minimum` (default 0),
+`Maximum` (100), `Step` (1, coerced to at least 1) and two-way `Value` define a discrete grid
+anchored at the minimum. Values clamp to the bounds and snap to the nearest grid point, with ties
+rounding upwards. If the maximum is off-grid, the last selectable value is below it. Set a suitable
+maximum before increasing the minimum above the default; bounds coerce against one another.
+
+Tap a row or drag vertically; the rows follow the pointer continuously while `Value` stays on the
+integer grid. On release, recent drag velocity drives bounded deceleration followed by spring
+settling to the nearest row. Pausing before release removes momentum; a new pointer can re-grab a
+moving wheel. The selected value and `ValueChanged` update as the wheel passes rows, not only at
+the end (a frame can skip intermediate rows). Reduced/None motion snap immediately. A host value
+or range change, read-only/disabled state, lost capture or visual detachment cancels the gesture
+or motion. Up/Down, Page Up/Down and Home/End operate from the keyboard. The mouse wheel only
+changes the value while the control has keyboard focus and yields at a boundary.
+`ValueChanged` fires for actual user/automation changes, not programmatic assignments. `IsReadOnly`
+keeps the value inspectable but disallows interaction. The localized spinner automation peer reports
+its reachable maximum and allows setting values on the same grid; applications should supply a
+context-specific `AutomationProperties.Name`. `ItemHeight` is coerced to 32–100 DIP. Material
+`Foreground`, `SelectionBrush` and `SelectionForeground` are scoped to the Extra theme.
+
+This subset is vertical and integer-only; it does not offer decimal input, wrapping, arbitrary item
+templates, or Flutter scroll-physics parity. Physical touch and screen-reader behavior still need
+platform validation.
+
+```xml
+<eco:MdWheelPicker Minimum="0" Maximum="30" Step="5" Value="{Binding Quantity}"
+                   AutomationProperties.Name="Quantity" />
+```
+
+## Confetti burst (Extra)
+
+`MdConfetti` is a non-interactive decorative overlay. After it is attached, visible and arranged,
+call `Burst()` to start a finite burst; the method returns false when emission is suppressed.
+A new burst replaces the previous one. `Stop()` cancels and clears it; `Completed` is raised only
+for natural completion. `IsRunning` reports the current burst. `Reduced` and `None` motion suppress
+emission and cancel a running burst; hiding, zero-size layout or detachment also cancels it. It
+never restarts automatically. The render-frame callback uses no perpetual dispatcher timer, and
+long frame gaps are capped at 100 ms. The overlay does not hit-test and has no automation content;
+applications must provide any meaningful success message separately.
+
+`ParticleCount` (default 48, 0–500), `ParticleSize` (8 DIP, 1–40), `Speed` (160 DIP/s,
+0–2000), `DirectionDegrees` (-90 is up; 0 right; 90 down), `SpreadDegrees` (100, 0–360),
+`Gravity` (150 DIP/s², positive down), `Drag` (0.5 per second), `Duration` (2.5 s, 0.1–30 s)
+and normalized `Origin` (0.5, 0.8) are captured when `Burst()` is called. Drag exponentially damps
+the initial launch velocity; gravity remains a separate constant acceleration. A nullable `Seed`
+allows repeatable bursts for testing; null chooses a fresh seed. `PrimaryBrush`, `SecondaryBrush`
+and `TertiaryBrush` remain live and default to the matching Material roles. The current particles
+are clipped to the bounds and their initial origin is not relocated on resize.
+
+This subset emits a single bounded burst, not a continuous stream or a looping controller. Custom
+paths, arbitrary palette collections, emitter frequency, particle interactions, sound, haptics and
+pixel/API parity with Flutter are not implemented.
+
+```xml
+<Grid ClipToBounds="True">
+  <md:MdButton Content="Celebrate" Click="OnCelebrate" />
+  <eco:MdConfetti x:Name="Celebration" ParticleCount="48" />
+</Grid>
+```
+
+Call `Celebration.Burst()` from the host's click handler after layout.
+
+## Scrolling text (Extra)
+
+`MdMarquee` renders single-line plain `Text`; line separators are replaced by spaces for display.
+When the laid-out text exceeds its bounded width, it repeats horizontally at constant `Speed`
+(default 40 DIP/s, coerced to 0–10000) with `Gap` between copies (default 24 DIP, coerced to
+0–10000). `Direction` is `Auto` (left for LTR, right for RTL), `Left` or `Right` in physical
+coordinates. `PauseAfterRound` holds the starting position after each cycle (default zero, capped
+at one hour). `IsRunning` reports the active render loop, including the round pause.
+
+`IsActive=false`, zero speed, no overflow, invisibility, detachment, or the inherited `Reduced` or
+`None` motion scheme stops and resets scrolling; the static view uses `FallbackTrimming` (default
+`CharacterEllipsis`). On reactivation it starts at the logical text start. The control uses render
+frames rather than a perpetual dispatcher timer; long frame gaps are capped at 100 ms instead of
+jumping to a later round. An unbounded horizontal layout normally gives the text its natural width,
+so supply a bounded width for scrolling. It exposes one text automation peer with the full original
+text (or an explicit automation name), not duplicate names for the repeated visual copies.
+
+This is a horizontal, constant-speed plain-text subset: it does not provide vertical scrolling,
+finite repeat counts, start padding, acceleration/deceleration curves, selection, rich inlines or
+interactive text, and is not Flutter API or pixel compatible.
+
+```xml
+<eco:MdMarquee Text="{Binding Announcement}" Width="240" Speed="40"
+               Gap="24" PauseAfterRound="0:0:1" />
+```
+
+## Expandable text (Extra)
+
+`MdExpandableText` shows plain `Text` with a separate Material text button when content exceeds
+its collapsed limit. `TrimMode` is `Lines` (default) or `Characters`. Line mode wraps text and
+uses `CollapsedLines` (default 2, coerced to 1–1000); line overflow is recalculated after layout
+at the actual text-part width. Character mode uses `CollapsedCharacters` (default 100, minimum 1)
+Unicode text elements and appends an ellipsis after the retained elements. It never splits a
+combining sequence or extended emoji grapheme. `IsExpanded` is two-way by default and remains
+host-owned when text or width changes; it is not reset when the toggle becomes unnecessary.
+`CanExpand`, `DisplayText`, `DisplayMaxLines` and `ToggleLabel` are read-only presentation state.
+The button uses localized Expand/Collapse labels unless `ExpandLabel`/`CollapseLabel` override them.
+
+The default template has `PART_Text` (`TextBlock`) and `PART_Toggle` (`Button`). The line-overflow
+calculation uses the actual text part's width, wrapping, typeface, line height, letter spacing and
+font features. A replacement template must supply these parts and bind them to the presentation
+properties; `CanExpand` in line mode is meaningful after arrange. An externally constrained height
+can clip even expanded content and is not itself an expansion trigger. The button supplies standard
+Avalonia keyboard and button automation semantics; it is not an inline link. This is a plain-text
+subset: rich spans, selection, URL/hashtag/mention annotations, animation and exact Flutter parity
+are not implemented.
+
+```xml
+<eco:MdExpandableText Text="{Binding Description}" CollapsedLines="2"
+                      IsExpanded="{Binding IsDescriptionExpanded}" />
+<eco:MdExpandableText Text="{Binding Summary}" TrimMode="Characters" CollapsedCharacters="80" />
+```
+
+## Auto-size text (Extra)
+
+`MdAutoSizeText` displays plain `Text` and uses Avalonia text shaping to fit the available
+layout space. Set inherited `FontSize` to the requested maximum; it is never overwritten, so
+styles and bindings remain intact. `EffectiveFontSize` is read-only and reports the last layout
+choice. `MinFontSize` defaults to 12 DIP and `StepGranularity` to 1 DIP. `MaxLines` defaults
+to zero (unlimited); `TextWrapping`, `TextTrimming`, `TextAlignment`, `Padding`, font properties
+and `FlowDirection` apply to the plain-text layout. If no candidate fits, the minimum is used
+and the displayed text is trimmed or clipped. At least one bounded layout dimension is needed
+for automatic resizing. The requested and minimum size are constrained to 1–512 DIP, the step
+to 0.1–512 DIP, and the minimum never exceeds the requested size. Search uses stepped sizes
+from `FontSize` down to the minimum, including the exact minimum; it assumes fit is monotonic.
+
+This is not a `TextBlock`: rich inlines, selection, shared-size groups, preset size lists,
+replacement content, font features, letter spacing and exact Flutter parity are not supported.
+A text automation peer exposes the full `Text` (or the host's explicit automation name).
+
+```xml
+<eco:MdAutoSizeText Text="A long title" Width="180" Height="48"
+                    FontSize="32" MinFontSize="12" MaxLines="1"
+                    TextTrimming="CharacterEllipsis" />
+```
+
+### Media progress bar (Extra)
+
+`MdMediaProgressBar` is a media timeline; it does not play or decode media. The inherited `Value`
+(two-way) is elapsed seconds and `Maximum` is total seconds (with the default `Minimum` of zero).
+`BufferedSeconds` supplies the buffered end; its painted segment is clamped to the range. The host
+should use a finite, non-negative duration, update playback progress itself, and suspend updates to
+`Value` while `IsScrubbing` is true. `SeekRequested` reports seconds on pointer release or on each
+keyboard/automation seek, but not on programmatic changes; capture loss cancels the seek event.
+
+`LabelPlacement` supports `Below`, `Sides` and `Hidden`; `ShowRemainingTime` replaces the total
+label with a remaining-time label. `FormatTimestamp` formats m:ss or h:mm:ss. The default theme
+supplies separate played, buffered, track and label brushes. `IsReadOnly` suppresses seeking and
+the tab stop. There is no independent playback timer or animated smoothing; the host controls
+updates, including any Reduced/None motion policy.
+
+### Page indicator (Extra)
+
+`MdPageIndicator` is an independent page-position indicator for carousels and similar hosts.
+Set `PageCount` and the zero-based `PagePosition`; fractional positions move the marker between
+adjacent pages. `IndicatorEffect` selects `Slide` or `Worm`, and `Orientation` supports horizontal or
+vertical layouts. Horizontal layout respects RTL. `DotSize`, `DotSpacing`, `ActiveBrush` and
+`InactiveBrush` can be customized; theme defaults use Material color roles.
+
+When `IsInteractive` is true, pointer, keyboard and automation requests set the two-way
+`PagePosition` and raise `PageRequested` with an integer index. The host must navigate its own
+carousel; there is no direct controller attachment. Set `IsInteractive` false for display-only
+use. This control does not start animations or timers: a host may feed it continuous scroll
+positions or explicitly animate the property, and remains responsible for Reduced/None motion
+policy. It does not implement the source package's other effects or scrolling-dot virtualization.
+`PageCount` is limited to 1000 and the indicator is intended for modest page counts.
+
+### Paginated table column headers
+
+`MdPaginatedDataTable.Columns` is an observable collection of `MdPaginatedDataColumn`
+(`Label`, `Tooltip`, `IsNumeric`, `IsSortable`). The default template displays equal-width
+headers when columns are present. Numeric alignment applies to the header only; use a matching
+layout in `ItemTemplate` for row cells. No generated cell model is provided.
+
+Activating a sortable header (or calling `RequestSort(index)`) sets the two-way
+`SortColumnIndex` / `SortAscending` properties and raises `SortRequested` and, if executable,
+`SortRequestedCommand` with `MdPaginatedDataTableSortEventArgs`. A new column starts ascending;
+repeated activation toggles direction. The host must reorder or reload `ItemsSource`: the table
+does not sort automatically. Assign a new `ItemsSource` after reordering: in-place collection
+changes are not currently observed. `ItemsSource` must contain the full list, even when
+`TotalItemCount` is set; this control does not accept a standalone server-side page. Column indexes
+refer to the current collection; when changing its order, the host should update or clear
+`SortColumnIndex`. `Actions` supplies trailing header
+content and `ShowFirstLastButtons` enables optional first/last navigation. Existing tables without
+columns keep their `ItemTemplate`-based list rows.
+
 ## Events and event arguments
 
 Components raise ordinary Avalonia routed or CLR events. These argument types are public so
@@ -1389,7 +1663,8 @@ handlers can be written without casting:
 | Event argument | Raised by |
 |---|---|
 | `MdSearchResultCommittedEventArgs` | `MdSearchView.ResultCommitted` — carries the committed result |
-| `MdDataTableSortEventArgs` | `MdDataTable` / `MdPaginatedDataTable` column sorting |
+| `MdDataTableSortEventArgs` | `MdDataTable` column sorting |
+| `MdPaginatedDataTableSortEventArgs` | `MdPaginatedDataTable.SortRequested` — column, index and direction |
 | `MdPageChangedEventArgs` | `MdPaginatedDataTable` page navigation |
 | `MdReorderEventArgs` | `MdReorderableList` drag completion |
 | `MdDismissRequestedEventArgs` | `MdDismissible` swipe-to-dismiss |

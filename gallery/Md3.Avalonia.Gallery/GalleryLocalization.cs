@@ -19,6 +19,21 @@ internal static class GalleryLocalization
     private static readonly ConditionalWeakTable<object, Original> ErrorOriginals = new();
     private static readonly IReadOnlyDictionary<string, string> Zh = new Dictionary<string, string>(StringComparer.Ordinal)
     {
+        ["Standalone scrollbar"]="独立滚动条",
+        ["Always"]="始终显示", ["Auto"]="自动", ["Hidden"]="隐藏", ["Hour"]="小时", ["Minute"]="分钟", ["Packages"]="软件包",
+        ["This scrollbar controls a sample value, not the scrolling surface above. Change its visibility and interaction policies below."]="此滚动条控制示例数值，而不是上方滚动区域。可在下方更改可见性和交互策略。",
+        ["Toggle interaction"]="切换交互",
+        ["Standalone time dial"]="独立时间表盘",
+        ["Choose which value to edit, then drag the clock hand or use the arrow keys."]="选择要编辑的值，然后拖动时钟指针或使用方向键。",
+        ["Open a regular Material window with native decorations. The borderless example above is a separate subclass."]="打开带原生窗口装饰的普通 Material 窗口。上方无边框示例是另一个子类。",
+        ["Material window"]="Material 窗口",
+        ["Open Material window"]="打开 Material 窗口",
+        ["Select a column header to sort."]="选择列标题进行排序。",
+        ["Compare Material and Cupertino-inspired switches and activity indicators."]="比较 Material 与 Cupertino 风格的开关和活动指示器。",
+        ["Indeterminate activity"]="不确定进度活动指示器",
+        ["Automatic follows the host platform; the other switches force a presentation. Run the upload to compare progress metrics."]="自动模式跟随宿主平台；其他开关指定外观。运行上传以比较进度尺寸。",
+        ["Material switch"]="Material 开关", ["Cupertino-inspired switch"]="Cupertino 风格开关",
+        ["Automatic chooses Cupertino-inspired visuals on iOS and macOS; other platforms use Material. Indeterminate Cupertino progress uses a spoke activity indicator; determinate progress remains a ring. These Avalonia controls use Material colors, not native widgets or pixel-exact copies."]="自动模式在 iOS 与 macOS 上使用 Cupertino 风格外观，其他平台使用 Material。Cupertino 不确定进度使用辐条式活动指示器；确定进度仍使用圆环。这些 Avalonia 控件采用 Material 配色，并非原生控件或像素级复制。",
         ["Get started"]="开始使用", ["Develop"]="开发", ["Foundations"]="基础", ["Styles"]="样式", ["Components"]="组件",
         ["Avalonia component gallery"]="Avalonia 组件库", ["Search components"]="搜索组件", ["Language"]="语言", ["Theme"]="主题", ["Light"]="浅色", ["Dark"]="深色", ["System"]="跟随系统",
         ["COMPONENTS"]="组件", ["FOUNDATIONS"]="基础", ["Components overview"]="组件概览", ["COMMUNICATIONS"]="通讯", ["SAMPLES & APPS"]="示例应用", ["LIBRARY EXTENSIONS"]="库扩展", ["ALL COMPONENTS"]="全部组件", ["On this page"]="本页内容", ["Overview"]="概览", ["Examples"]="示例", ["Usage"]="用法", ["API"]="API",
@@ -49,6 +64,24 @@ internal static class GalleryLocalization
         ["The Icons package includes the official font. Reinstall the package or run scripts/verify-fonts.py if this diagnostic appears; invalid glyphs remain hidden instead of using a look-alike fallback."]="Icons 包已包含官方字体；若出现此诊断，请重新安装包或运行 scripts/verify-fonts.py。无效字形会保持隐藏，不使用仿制回退符号。",
         ["Material controls use scoped themes and cross-platform Avalonia APIs."]="Material 控件使用局部主题与跨平台 Avalonia API。",
 
+        ["Slide to confirm"]="滑动确认", ["Drag the handle to the end, or focus it and press Enter or Space. Reset allows another confirmation."]="将手柄拖到末端，或聚焦后按回车键或空格键。重置后可再次确认。",
+        ["Waiting for confirmation."]="等待确认。",
+
+        ["Confetti"]="庆祝粒子", ["Marquee"]="滚动文本", ["Media progress bar"]="媒体进度条",
+        ["Page indicator"]="页面指示器", ["Wheel picker"]="数字滚轮",
+        ["Avatar group"]="头像组", ["Overlapping avatars show a team as a group."]="重叠头像将团队呈现为一个整体。",
+        ["Skeleton group"]="骨架屏组", ["The same loading control updates both placeholders together."]="同一个加载控制同时更新两个占位内容。",
+        ["Content transitions"]="内容过渡", ["Switch the content to compare fade-through and shared-axis transitions."]="切换内容以比较淡入淡出与共享轴过渡。",
+        ["Switch content"]="切换内容", ["Fade through"]="淡入淡出", ["Shared axis"]="共享轴", ["First view"]="第一个视图", ["Second view"]="第二个视图",
+        ["Safe area"]="安全区域", ["Safe area content"]="安全区域内容",
+        ["The safe area follows platform insets when available, with a minimum padding on every edge. Desktop and headless platforms may report no inset."]="安全区域在平台提供内边距时跟随其变化，并为每条边设置最小内边距。桌面和无头平台可能不报告内边距。",
+        ["MdDatePickerDialog and MdTimePickerDialog are preconfigured modal and dial variants of these pickers."]="MdDatePickerDialog 和 MdTimePickerDialog 是这些选择器预配置的模态和表盘变体。",
+        ["MdRichTextEditor is a compatibility name for MdRichEditor; both use the same adapter API."]="MdRichTextEditor 是 MdRichEditor 的兼容名称，两者使用相同的适配器 API。",
+        ["Layout motion primitives"]="布局动效基础部件", ["Reveal fraction"]="展开比例", ["Morph progress"]="形变进度",
+        ["Move the sliders to control the reveal fraction and interpolated size directly. The morph panel changes layout size only; it does not cross-fade its children."]="拖动滑块直接控制展开比例和插值尺寸。形变面板只改变布局尺寸，不会交叉淡化子元素。",
+        ["Content is clipped, not squashed."]="内容会被裁剪，不会被压缩。",
+        ["Custom window parts"]="自定义窗口部件",
+        ["The real secondary window includes a draggable client region, caption actions and a bottom-right resize grip. These actions require a desktop window; Android does not support them."]="实际的次级窗口包含可拖动的客户区、标题栏操作和右下角缩放手柄。这些操作需要桌面窗口；Android 不支持。",
         // Ecosystem Waves A–F
         ["Flutter ecosystem"]="Flutter 生态控件", ["Wave A · Overlay, commands and density"]="Wave A · 浮层、命令与密度",
         ["Open one transient surface, then scroll to verify it dismisses."]="打开一个临时浮层，然后滚动以验证其自动关闭。", ["Compact density is scoped to this information row only."]="紧凑密度仅应用于此信息行。",
@@ -231,7 +264,7 @@ internal static class GalleryLocalization
         ["1 · Reference"]="1 · 引用",
         ["2 · Install the opt-in resources"]="2 · 安装可选资源",
         ["3 · Build a screen"]="3 · 构建一个界面",
-        ["110 indexed pages. Every entry below opens its own page; MdGalleryIndexTests fails the build if any of them stops resolving."]="110 个已索引页面。下列每一项都会打开自己的页面；任一页面无法解析时 MdGalleryIndexTests 会让构建失败。",
+        ["Every entry below opens its own page; MdGalleryIndexTests fails the build if any of them stops resolving."]="下列每一项都会打开自己的页面；任一页面无法解析时 MdGalleryIndexTests 会让构建失败。",
         ["A Material banner carries a persistent message with up to two actions. It stays until an action is taken rather than timing out like a snackbar."]="Material 横幅承载持续存在的消息，最多带两个操作。它会一直保留直到用户处理，而不像 Snackbar 那样超时消失。",
         ["A Material data table with sortable column headers. Sorting is reported to the host, which owns the ordering of ItemsSource."]="带可排序列头的 Material 数据表格。排序结果上报给宿主，由宿主负责 ItemsSource 的排列。",
         ["A Material text field with a stepper. The increment and decrement targets are centred on the field's input row, so they stay aligned when supporting text adds height underneath."]="带步进器的 Material 文本框。增减按钮以输入框的输入行为中心，因此在下方出现辅助文本增加高度时仍保持对齐。",
@@ -366,6 +399,22 @@ internal static class GalleryLocalization
         ["Tabs organize peer content across screens and views while retaining native selection and keyboard navigation."]="标签用于在不同界面与视图之间组织同级内容，同时保留原生选择与键盘导航。",
         ["Tap any setting item or toggle a switch to interact."]="点击任意设置项或切换开关即可交互。",
         ["Temporary surfaces expose a concise list of choices with optional leading and trailing content."]="临时表面以简洁列表呈现选项，并可选带头部与尾部内容。",
+        ["Emoji picker"]="表情选择器",
+        ["Search a small sample, filter by category, and choose an emoji. The host decides where to insert it."]="搜索少量示例、按类别筛选并选择表情；由宿主决定插入位置。",
+        ["No emoji selected"]="尚未选择表情",
+        ["Number wheel"]="数字滚轮",
+        ["Drag or flick the wheel, tap a row, or use the keyboard or mouse wheel. Values settle on integer steps."]="拖动或甩动滚轮、点击行，或使用键盘及鼠标滚轮。数值会吸附到整数步长。",
+        ["Celebration particles"]="庆祝粒子",
+        ["Trigger a finite burst; reduced motion skips the decorative particles."]="触发一次有限时长的粒子爆发；减少动效时跳过装饰粒子。",
+        ["Celebrate"]="庆祝",
+        ["Scrolling text"]="滚动文本",
+        ["Overflowing text scrolls continuously; reduced motion shows a static, trimmed label."]="超出区域的文本会连续滚动；减少动效时显示静止的省略文本。",
+        ["A long announcement scrolls across this small space while the full text remains accessible."]="较长的公告在狭小区域中滚动，而完整文本仍可供辅助技术读取。",
+        ["Expandable text"]="可展开文本",
+        ["Long text can be collapsed by line or character count, then expanded with a separate button."]="长文本可以按行数或字符数折叠，再用独立按钮展开。",
+        ["Material components help organize information and actions. Expand this paragraph to read the rest of the example, and collapse it when you are done."]="Material 组件帮助组织信息和操作。展开此段落以阅读示例的其余内容，阅读完成后可以将其收起。",
+        ["Auto-size text"]="自适应字号文本",
+        ["The text shrinks within a bounded area without changing the requested font size."]="文本在有限区域内缩小，同时保持请求的字号不变。",
         ["Text that reveals itself. Each effect runs over a fixed duration rather than a per-character tick, so the total time is predictable."]="逐字显现的文本。每个动效按固定时长运行，而不是逐字符步进，因此总时长可预期。",
         ["The M3 motion system, theming, icons, and animated extras."]="M3 动效系统、主题、图标与动画扩展。",
         ["The complete Google Material Symbols Rounded catalog. Click a tile to copy a ready-to-paste AXAML MdSymbols reference."]="完整的 Google Material Symbols Rounded 图标目录。点击磁贴可复制可直接粘贴的 AXAML MdSymbols 引用。",
@@ -576,6 +625,16 @@ internal static class GalleryLocalization
                 var original = Originals.GetValue(content, _ => new Original(label)).Value;
                 content.Content = Translate(original, culture);
             }
+            if (element is MdMarquee marquee && marquee.Text is { } marqueeText)
+            {
+                var original = Originals.GetValue(marquee, _ => new Original(marqueeText)).Value;
+                marquee.Text = Translate(original, culture);
+            }
+            if (element is MdExpandableText expandable && expandable.Text is { } expandableText)
+            {
+                var original = Originals.GetValue(expandable, _ => new Original(expandableText)).Value;
+                expandable.Text = Translate(original, culture);
+            }
             if (element is TextBox input && input.PlaceholderText is { } placeholder)
             {
                 var original = PlaceholderOriginals.GetValue(input, _ => new Original(placeholder)).Value;
@@ -626,6 +685,6 @@ internal static class GalleryLocalization
     public static string Choose(string english, string chinese) =>
         CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "zh" ? chinese : english;
 
-    private static string Translate(string source, CultureInfo culture) =>
+    internal static string Translate(string source, CultureInfo culture) =>
         culture.TwoLetterISOLanguageName == "zh" && Zh.TryGetValue(source, out var value) ? value : source;
 }
