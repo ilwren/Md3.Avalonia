@@ -142,9 +142,8 @@ internal static class MdSpecSurface
     public static readonly IReadOnlyList<string> GeometryMeasuredTypes =
     [
         "MdBadge", "MdButton", "MdCard", "MdCheckBox", "MdChip", "MdDialog",
-        "MdExtendedFloatingActionButton", "MdFloatingActionButton", "MdIconButton",
-        "MdMenu", "MdNavigationBar", "MdNavigationRail", "MdRadioButton",
-        "MdSwitch", "MdTextBox", "MdTopAppBar"
+        "MdFloatingActionButton", "MdIconButton", "MdMenu", "MdNavigationBar",
+        "MdNavigationRail", "MdRadioButton", "MdSwitch", "MdTextBox", "MdTopAppBar"
     ];
 
     /// <summary>
