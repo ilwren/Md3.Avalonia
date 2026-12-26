@@ -420,16 +420,46 @@ public sealed class MdDraggableScrollableController
 
 public enum MdAdaptivePlatform { Automatic, Material, Cupertino }
 
-/// <summary>A platform-adaptive switch wrapper. Material remains the fallback on unsupported platforms.</summary>
+/// <summary>A platform-adaptive switch with Material or Cupertino-inspired presentation.</summary>
+/// <remarks>Automatic selects the Cupertino-inspired presentation on iOS and macOS. It uses
+/// Material theme colors and Avalonia input/automation; it is not a native platform widget.</remarks>
 [PseudoClasses(":material", ":cupertino")]
 public sealed class MdAdaptiveSwitch : MdSwitch
 {
     public static readonly StyledProperty<MdAdaptivePlatform> PlatformProperty = AvaloniaProperty.Register<MdAdaptiveSwitch, MdAdaptivePlatform>(nameof(Platform));
-    static MdAdaptiveSwitch() => PlatformProperty.Changed.AddClassHandler<MdAdaptiveSwitch>((control, _) => control.UpdatePlatform());
+    private Border? _cupertinoTrack;
+    private Border? _cupertinoThumb;
+
+    static MdAdaptiveSwitch()
+    {
+        PlatformProperty.Changed.AddClassHandler<MdAdaptiveSwitch>((control, _) => control.UpdatePlatform());
+        MdMotion.SchemeProperty.Changed.AddClassHandler<MdAdaptiveSwitch>((control, _) => control.UpdateCupertinoMotion());
+    }
+
     public MdAdaptiveSwitch() => UpdatePlatform();
     public MdAdaptivePlatform Platform { get => GetValue(PlatformProperty); set => SetValue(PlatformProperty, value); }
-    public bool UsesCupertinoStyle => Platform == MdAdaptivePlatform.Cupertino || Platform == MdAdaptivePlatform.Automatic && OperatingSystem.IsMacOS();
+    public bool UsesCupertinoStyle => Platform == MdAdaptivePlatform.Cupertino ||
+        Platform == MdAdaptivePlatform.Automatic && (OperatingSystem.IsIOS() || OperatingSystem.IsMacOS());
     private void UpdatePlatform() { PseudoClasses.Set(":cupertino", UsesCupertinoStyle); PseudoClasses.Set(":material", !UsesCupertinoStyle); }
+
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _cupertinoTrack = e.NameScope.Find<Border>("PART_CupertinoTrack");
+        _cupertinoThumb = e.NameScope.Find<Border>("PART_CupertinoThumb");
+        UpdateCupertinoMotion();
+    }
+
+    private void UpdateCupertinoMotion()
+    {
+        if (_cupertinoTrack is not null)
+            _cupertinoTrack.Transitions = MdMotionTransitions.Collect(
+                MdMotionTransitions.CreateBrush(this, Border.BackgroundProperty, MdMotionSpeed.Fast),
+                MdMotionTransitions.CreateBrush(this, Border.BorderBrushProperty, MdMotionSpeed.Fast));
+        if (_cupertinoThumb is not null)
+            _cupertinoThumb.Transitions = MdMotionTransitions.Collect(
+                MdMotionTransitions.CreateTransform(this, RenderTransformProperty, MdMotionSpeed.Fast));
+    }
 }
 
 /// <summary>A determinate/indeterminate adaptive circular progress wrapper.</summary>
@@ -454,7 +484,7 @@ public sealed class MdAdaptiveProgressIndicator : TemplatedControl
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     public bool IsIndeterminate { get => GetValue(IsIndeterminateProperty); set => SetValue(IsIndeterminateProperty, value); }
     public double Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
-    public bool UsesCupertinoStyle => Platform == MdAdaptivePlatform.Cupertino || Platform == MdAdaptivePlatform.Automatic && OperatingSystem.IsMacOS();
+    public bool UsesCupertinoStyle => Platform == MdAdaptivePlatform.Cupertino || Platform == MdAdaptivePlatform.Automatic && (OperatingSystem.IsIOS() || OperatingSystem.IsMacOS());
     private void UpdatePseudoClasses() { PseudoClasses.Set(":cupertino", UsesCupertinoStyle); PseudoClasses.Set(":material", !UsesCupertinoStyle); PseudoClasses.Set(":indeterminate", IsIndeterminate); }
 }
 

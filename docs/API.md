@@ -1446,6 +1446,16 @@ check, history persistence, text insertion, or Flutter API/visual parity is prov
 <eco:MdEmojiPicker ItemsSource="{Binding EmojiItems}" EmojiSelected="OnEmojiSelected" />
 ```
 
+## Adaptive switch
+
+`MdAdaptiveSwitch.Platform` chooses `Material`, `Cupertino`, or `Automatic`. Automatic uses the
+Cupertino-inspired track and thumb on iOS and macOS, and Material elsewhere. The Cupertino-inspired
+visual keeps a 48-DIP-high interactive target, follows the inherited motion scheme and uses Material
+theme colors. It retains Avalonia toggle, command, keyboard and automation behavior. It is not a
+native platform control and does not claim iOS or Flutter pixel/gesture parity. `ShowIcons` applies
+to the Material presentation only. The separate `MdAdaptiveProgressIndicator` still uses a Material
+ring even when Cupertino is selected; a Cupertino activity indicator is not implemented.
+
 ## Integer wheel picker (Extra)
 
 `MdWheelPicker` selects a bounded integer using five visible rows. `Minimum` (default 0),

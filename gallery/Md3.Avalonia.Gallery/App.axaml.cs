@@ -140,6 +140,21 @@ public partial class App : Application
         await CheckDedicatedPage<ScrollViewerGalleryPage, MdScrollBar>(window, "Scrolling surface");
         await CheckDedicatedPage<PickerGalleryPage, MdTimeDial>(window, "Date and time pickers");
         await CheckDedicatedPage<PaginatedDataTableGalleryPage, MdPaginatedDataTable>(window, "Paginated table");
+        if (!window.NavigateToIndexedPage("Adaptive controls") || window.CurrentPage is not AdaptiveControlsGalleryPage adaptivePage)
+            throw new InvalidOperationException("Could not open the adaptive controls page.");
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            window.UpdateLayout();
+            var adaptive = adaptivePage.FindControl<MdAdaptiveSwitch>("CupertinoAdaptiveSwitch")
+                ?? throw new InvalidOperationException("Cupertino-inspired switch is missing.");
+            if (!adaptive.GetVisualDescendants().OfType<Border>().Any(border => border.Name == "PART_CupertinoTrack"))
+                throw new InvalidOperationException("Cupertino-inspired switch template is missing.");
+            var toggle = ControlAutomationPeer.CreatePeerForElement(adaptive).GetProvider<IToggleProvider>()
+                ?? throw new InvalidOperationException("Adaptive switch toggle automation is missing.");
+            var before = adaptive.IsChecked;
+            toggle.Toggle();
+            if (adaptive.IsChecked == before) throw new InvalidOperationException("Adaptive switch did not toggle.");
+        }, DispatcherPriority.Loaded);
         await CheckDedicatedPage<WheelPickerDemoPage, MdWheelPicker>(window, "Wheel picker");
 
         await Dispatcher.UIThread.InvokeAsync(() =>

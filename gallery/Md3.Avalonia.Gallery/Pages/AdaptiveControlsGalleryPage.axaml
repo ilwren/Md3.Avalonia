@@ -7,14 +7,15 @@
     <StackPanel Spacing="28" Margin="0,0,12,24">
       <StackPanel Spacing="8">
         <TextBlock Classes="h1" Text="Adaptive controls" />
-        <TextBlock Classes="body" TextWrapping="Wrap" Text="One task rendered under two platform policies. The switches choose between following the host platform and forcing Cupertino metrics." />
+        <TextBlock Classes="body" TextWrapping="Wrap" Text="Compare Material and Cupertino-inspired switches. The progress previews still use a Material ring." />
       </StackPanel>
 
       <StackPanel MaxWidth="820" HorizontalAlignment="Stretch" Spacing="12">
-        <TextBlock Classes="body" Text="The switches choose the platform policy. Run the same upload to compare Material and Cupertino progress metrics." />
+        <TextBlock Classes="body" Text="Automatic follows the host platform; the other switches force a presentation. Run the upload to compare progress metrics." />
         <WrapPanel>
           <md:MdAdaptiveSwitch x:Name="AutomaticAdaptiveSwitch" Content="Follow the current platform" IsChecked="True" Margin="0,0,20,12" Click="AdaptiveControlChanged" />
-          <md:MdAdaptiveSwitch x:Name="CupertinoAdaptiveSwitch" Platform="Cupertino" Content="Preview iOS control metrics" Margin="0,0,20,12" Click="AdaptiveControlChanged" />
+          <md:MdAdaptiveSwitch x:Name="MaterialAdaptiveSwitch" Platform="Material" Content="Material switch" IsChecked="True" Margin="0,0,20,12" Click="AdaptiveControlChanged" />
+          <md:MdAdaptiveSwitch x:Name="CupertinoAdaptiveSwitch" Platform="Cupertino" Content="Cupertino-inspired switch" IsChecked="True" Margin="0,0,20,12" Click="AdaptiveControlChanged" />
         </WrapPanel>
         <Border Padding="16" Background="{DynamicResource Md.Sys.Color.SurfaceContainerLow.Brush}" CornerRadius="16">
           <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="20">
@@ -42,11 +43,11 @@
         <gallery:ApiNotes Control="MdAdaptiveProgressIndicator, MdAdaptiveSwitch"
                         Members="Platform, Minimum, Maximum, Value, IsIndeterminate, Size">
           <gallery:ApiNotes.Notes>
-            <TextBlock Classes="body" TextWrapping="Wrap" Text="Platform is the whole point: following the host picks Material or Cupertino from the platform it runs on, and forcing either one is what the switches on this page do. MdAdaptiveProgressIndicator keeps Minimum, Maximum, Value and IsIndeterminate, and Size is its diameter - the metrics around them change with the policy, not the API." />
+            <TextBlock Classes="body" TextWrapping="Wrap" Text="Automatic chooses Cupertino-inspired switch visuals on iOS and macOS; other platforms use Material. The visuals use Material colors and Avalonia input, not a native platform widget. The Cupertino progress indicator is still a Material ring with adjusted metrics." />
           </gallery:ApiNotes.Notes>
         </gallery:ApiNotes>
         <TextBlock Classes="h2" Text="Usage" />
-        <gallery:CodeExample XamlCode="&lt;md:MdAdaptiveSwitch Content=&quot;Follow the current platform&quot; IsChecked=&quot;True&quot; /&gt;&#10;&lt;md:MdAdaptiveSwitch Platform=&quot;Cupertino&quot; Content=&quot;Preview iOS control metrics&quot; /&gt;&#10;&lt;md:MdAdaptiveProgressIndicator Platform=&quot;Material&quot; Value=&quot;0&quot; Size=&quot;36&quot; /&gt;" />
+        <gallery:CodeExample XamlCode="&lt;md:MdAdaptiveSwitch Content=&quot;Follow the current platform&quot; IsChecked=&quot;True&quot; /&gt;&#10;&lt;md:MdAdaptiveSwitch Platform=&quot;Cupertino&quot; Content=&quot;Cupertino-inspired switch&quot; /&gt;&#10;&lt;md:MdAdaptiveProgressIndicator Platform=&quot;Material&quot; Value=&quot;0&quot; Size=&quot;36&quot; /&gt;" />
       </StackPanel>
     </StackPanel>
   </md:MdScrollViewer>

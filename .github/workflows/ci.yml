@@ -264,6 +264,9 @@ jobs:
       - name: Probe emoji picker tests
         run: scripts/probe-tests.sh MdEmojiPicker emoji-picker.trx
 
+      - name: Probe adaptive switch tests
+        run: scripts/probe-tests.sh MdAdaptiveSwitchTests adaptive-switch.trx
+
       - name: Probe wheel picker tests
         run: scripts/probe-tests.sh MdWheelPicker wheel-picker.trx
 

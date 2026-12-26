@@ -25,8 +25,8 @@ Md3.Avalonia 使用 Avalonia 控件、属性与生命周期。相似的类型名
 | `MdKeyboardAvoidingHost` | 实现子集 | 订阅 Avalonia `TopLevel.InputPane`、应用遮挡高度并滚动聚焦内容 | 未报告遮挡的浮动键盘不会触发避让 |
 | `MdSimpleDialog` | 部分实现 | 遮罩、Escape、焦点约束/恢复、可选列表和取消操作 | 必须放在铺满宿主的浮层中；不是 Navigator route 或 `showDialog<T>` 的复刻 |
 | `MdPaginatedDataTable` | 已实现子集 | 列表行分页、可选等宽列头、由宿主处理的排序请求、表头操作槽位和首末页导航 | 行与单元格对齐仍由宿主的 `ItemTemplate` 提供；没有自动生成单元格、行选择 API 或自动排序，不是完整 DataTable parity |
-| `MdAdaptiveSwitch` | API 骨架 | Material switch 行为与平台尺寸选择 | 未实现 Cupertino 的绘制与动画 |
-| `MdAdaptiveProgressIndicator` | API 骨架 | Material 进度语义与平台化尺寸 | 未实现 Cupertino activity indicator 绘制 |
+| `MdAdaptiveSwitch` | 实现子集 | Material 与 Cupertino 风格轨道/滑块、触发与键盘/自动化、动效方案 | 使用 Material 色彩与 Avalonia 控件；不承诺原生 iOS 或 Flutter 像素、手势及动画一致性；实机辅助功能待验证 |
+| `MdAdaptiveProgressIndicator` | API 骨架 | Material 进度语义与平台化尺寸 | 未实现 Cupertino activity indicator 绘制，仍为 Material 圆环 |
 | `MdAboutDialog` | API 骨架 | 应用元数据界面与许可回调 | 不包含内置 dialog route 或完整 Flutter 许可流程 |
 | `MdContainerTransform`, `MdAnimatedVisibility`（Extra） | 实现子集 | Material 30/70 交叉淡入下的边界/形状变换、不触发布局回流的剪裁入退场，以及 `ClosedElevation`/`OpenElevation` 阴影渐变 | 中途反转会从当前进度重定向并按剩余行程比例缩放时长；反转瞬间的释放速度由该缩放近似，阴影为 M3 umbra/penumbra 数值的近似实现 |
 | `MdSharedAxis`, `MdFadeThrough`（Extra） | 实现子集 | 对模板、ViewModel 与 `Control` 内容执行带平移/缩放的分段入场与保留退出 | `Control` 退出时展示冻结的 `MdVisualSnapshot` 图像——不含实时绑定、命中测试或无障碍树；无法截取快照时跳过退出阶段，仅执行新内容入场 |

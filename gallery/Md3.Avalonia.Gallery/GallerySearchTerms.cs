@@ -9,7 +9,7 @@ internal static class GallerySearchTerms
     private static readonly IReadOnlyDictionary<string, string> Keywords = new Dictionary<string, string>(StringComparer.Ordinal)
     {
         ["About and licenses"] = "about dialog licenses legalese open source",
-        ["Adaptive controls"] = "adaptive switch progress cupertino ios platform",
+        ["Adaptive controls"] = "adaptive switch progress cupertino ios platform mdadaptiveswitch 苹果 开关",
         ["Adaptive layout"] = "navigation rail adaptive responsive breakpoint mdsafearea safe area 安全区域",
         ["Android settings"] = "android settings preference card wifi bluetooth sound display battery",
         ["Animated text"] = "animated text typewriter fade reveal effect duration",

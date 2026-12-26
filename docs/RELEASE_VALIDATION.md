@@ -67,6 +67,10 @@ exercises the parts' adapter calls with targeted routed events; headless hit-tes
 outer `PART_WindowFrame` instead of the nested region and therefore does **not** establish that
 real platform pointer hit-testing works. Record the OS, window system, scaling and result below.
 
+The Cupertino-inspired adaptive switch needs real iOS/macOS and desktop validation: check mouse,
+touch, keyboard, focus, RTL, light/dark and high-contrast themes, dynamic motion settings and a
+system screen reader. The Gallery is not evidence of native Apple control parity or iOS delivery.
+
 The integer wheel picker needs physical mouse, touch and pen validation on desktop and Android:
 check slow drag, flick, pause, reverse, boundaries, mid-flight re-grab and interference from the
 parent scroll view. Check Reduced/None motion and screen-reader value announcements. Deterministic
