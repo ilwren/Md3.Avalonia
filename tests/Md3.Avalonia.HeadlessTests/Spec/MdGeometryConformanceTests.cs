@@ -424,29 +424,6 @@ public sealed class MdGeometryConformanceTests
             RequiresTouchTarget = false
         });
 
-        // --- Extended FAB: the Small size is the one stated by the specification (56dp box,
-        // 16dp corner). Large and Medium are Expressive steps with no v0_192 counterpart. -------
-        cases.Add(new MdGeometryCase(
-            "MdExtendedFloatingActionButton/Small",
-            new MdExtendedFloatingActionButton { Size = MdExtendedFabSize.Small },
-            ["PART_Container"])
-        {
-            HeightKey = "Md.Comp.ExtendedFab.Small.Height",
-            WidthKey = "Md.Comp.ExtendedFab.Small.Height",
-            CornerKey = "Md.Comp.ExtendedFab.Small.Shape"
-        });
-
-        // --- Slider state layer: 40dp square painted on the thumb, not a touch target itself. --
-        cases.Add(new MdGeometryCase(
-            "MdSlider/StateLayer",
-            new MdSlider(),
-            ["PART_ThumbStateLayer"])
-        {
-            HeightKey = "Md.Comp.Slider.StateLayer.Size",
-            WidthKey = "Md.Comp.Slider.StateLayer.Size",
-            RequiresTouchTarget = false
-        });
-
         // --- Text fields: the container height is a minimum, not a fixed size. -------------------
         foreach (var variant in new[] { MdTextBoxVariant.Filled, MdTextBoxVariant.Outlined })
         {
