@@ -66,7 +66,8 @@ public sealed class MdAdaptiveSwitchTests
             Assert.True(control.IsChecked);
             Assert.True(model.Value);
             Assert.True(control.Focus());
-            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, null);
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
             Dispatcher.UIThread.RunJobs();
             Assert.False(control.IsChecked);
             Assert.False(model.Value);
@@ -76,7 +77,8 @@ public sealed class MdAdaptiveSwitchTests
             Assert.True(control.IsChecked);
             Assert.True(model.Value);
             control.IsEnabled = false;
-            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, null);
+            window.KeyPress(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
+            window.KeyRelease(Key.Space, RawInputModifiers.None, PhysicalKey.Space, " ");
             Assert.True(control.IsChecked);
         }
         finally { window.Close(); }
