@@ -109,6 +109,11 @@ public sealed class MdAdaptiveProgressTests
             Assert.True(range.IsReadOnly);
             control.Value = 65;
             Assert.Equal(65, range.Value);
+            control.Minimum = 20;
+            control.Maximum = 40;
+            Refresh(window);
+            Assert.Equal(40, range.Value);
+            Assert.Equal(40, Assert.Single(control.GetVisualDescendants().OfType<MdCircularProgressIndicator>()).Value);
             Assert.Throws<InvalidOperationException>(() => range.SetValue(20));
             control.IsIndeterminate = true;
             Assert.Null(peer.GetProvider<IRangeValueProvider>());
