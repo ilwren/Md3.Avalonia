@@ -424,6 +424,18 @@ public sealed class MdGeometryConformanceTests
             RequiresTouchTarget = false
         });
 
+        // --- Extended FAB: the Small size is the one stated by the specification (56dp box,
+        // 16dp corner). Large and Medium are Expressive steps with no v0_192 counterpart. -------
+        cases.Add(new MdGeometryCase(
+            "MdExtendedFloatingActionButton/Small",
+            new MdExtendedFloatingActionButton { Size = MdExtendedFabSize.Small },
+            ["PART_Container"])
+        {
+            HeightKey = "Md.Comp.ExtendedFab.Small.Height",
+            WidthKey = "Md.Comp.ExtendedFab.Small.Height",
+            CornerKey = "Md.Comp.ExtendedFab.Small.Shape"
+        });
+
         // --- Text fields: the container height is a minimum, not a fixed size. -------------------
         foreach (var variant in new[] { MdTextBoxVariant.Filled, MdTextBoxVariant.Outlined })
         {
