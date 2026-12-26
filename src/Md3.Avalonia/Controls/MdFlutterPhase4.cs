@@ -486,6 +486,7 @@ public sealed class MdAdaptiveProgressIndicator : TemplatedControl
     public double Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     public bool UsesCupertinoStyle => Platform == MdAdaptivePlatform.Cupertino || Platform == MdAdaptivePlatform.Automatic && (OperatingSystem.IsIOS() || OperatingSystem.IsMacOS());
     private void UpdatePseudoClasses() { PseudoClasses.Set(":cupertino", UsesCupertinoStyle); PseudoClasses.Set(":material", !UsesCupertinoStyle); PseudoClasses.Set(":indeterminate", IsIndeterminate); }
+    protected override Avalonia.Automation.Peers.AutomationPeer OnCreateAutomationPeer() => new MdAdaptiveProgressAutomationPeer(this);
 }
 
 /// <summary>

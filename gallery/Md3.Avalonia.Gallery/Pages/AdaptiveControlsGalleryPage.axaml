@@ -7,7 +7,7 @@
     <StackPanel Spacing="28" Margin="0,0,12,24">
       <StackPanel Spacing="8">
         <TextBlock Classes="h1" Text="Adaptive controls" />
-        <TextBlock Classes="body" TextWrapping="Wrap" Text="Compare Material and Cupertino-inspired switches. The progress previews still use a Material ring." />
+        <TextBlock Classes="body" TextWrapping="Wrap" Text="Compare Material and Cupertino-inspired switches and activity indicators." />
       </StackPanel>
 
       <StackPanel MaxWidth="820" HorizontalAlignment="Stretch" Spacing="12">
@@ -24,15 +24,26 @@
               <TextBlock Foreground="{DynamicResource Md.Sys.Color.OnSurfaceVariant.Brush}" Text="One task, rendered with two platform policies" />
             </StackPanel>
             <StackPanel Grid.Column="1" HorizontalAlignment="Center" Spacing="4">
-              <md:MdAdaptiveProgressIndicator x:Name="MaterialAdaptiveProgress" Platform="Material" Value="0" Size="36" />
+              <md:MdAdaptiveProgressIndicator x:Name="MaterialAdaptiveProgress" Platform="Material" Value="0" IsIndeterminate="False" Size="36" />
               <TextBlock HorizontalAlignment="Center" FontSize="11" Text="Material" />
             </StackPanel>
             <StackPanel Grid.Column="2" HorizontalAlignment="Center" Spacing="4">
-              <md:MdAdaptiveProgressIndicator x:Name="CupertinoAdaptiveProgress" Platform="Cupertino" Value="0" Size="36" />
+              <md:MdAdaptiveProgressIndicator x:Name="CupertinoAdaptiveProgress" Platform="Cupertino" Value="0" IsIndeterminate="False" Size="36" />
               <TextBlock HorizontalAlignment="Center" FontSize="11" Text="Cupertino" />
             </StackPanel>
           </Grid>
         </Border>
+        <TextBlock Classes="body" Text="Indeterminate activity" />
+        <StackPanel Orientation="Horizontal" Spacing="28">
+          <StackPanel HorizontalAlignment="Center" Spacing="4">
+            <md:MdAdaptiveProgressIndicator Platform="Material" IsIndeterminate="True" Size="36" />
+            <TextBlock HorizontalAlignment="Center" FontSize="11" Text="Material" />
+          </StackPanel>
+          <StackPanel HorizontalAlignment="Center" Spacing="4">
+            <md:MdAdaptiveProgressIndicator x:Name="CupertinoActivityPreview" Platform="Cupertino" IsIndeterminate="True" Size="36" />
+            <TextBlock HorizontalAlignment="Center" FontSize="11" Text="Cupertino" />
+          </StackPanel>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="12">
           <md:MdButton Content="Run sync comparison" Variant="Outlined" Click="RunAdaptiveSync" />
           <TextBlock x:Name="AdaptiveStatus" VerticalAlignment="Center" Classes="body" Text="Ready to upload." />
@@ -43,11 +54,11 @@
         <gallery:ApiNotes Control="MdAdaptiveProgressIndicator, MdAdaptiveSwitch"
                         Members="Platform, Minimum, Maximum, Value, IsIndeterminate, Size">
           <gallery:ApiNotes.Notes>
-            <TextBlock Classes="body" TextWrapping="Wrap" Text="Automatic chooses Cupertino-inspired switch visuals on iOS and macOS; other platforms use Material. The visuals use Material colors and Avalonia input, not a native platform widget. The Cupertino progress indicator is still a Material ring with adjusted metrics." />
+            <TextBlock Classes="body" TextWrapping="Wrap" Text="Automatic chooses Cupertino-inspired visuals on iOS and macOS; other platforms use Material. Indeterminate Cupertino progress uses a spoke activity indicator; determinate progress remains a ring. These Avalonia controls use Material colors, not native widgets or pixel-exact copies." />
           </gallery:ApiNotes.Notes>
         </gallery:ApiNotes>
         <TextBlock Classes="h2" Text="Usage" />
-        <gallery:CodeExample XamlCode="&lt;md:MdAdaptiveSwitch Content=&quot;Follow the current platform&quot; IsChecked=&quot;True&quot; /&gt;&#10;&lt;md:MdAdaptiveSwitch Platform=&quot;Cupertino&quot; Content=&quot;Cupertino-inspired switch&quot; /&gt;&#10;&lt;md:MdAdaptiveProgressIndicator Platform=&quot;Material&quot; Value=&quot;0&quot; Size=&quot;36&quot; /&gt;" />
+        <gallery:CodeExample XamlCode="&lt;md:MdAdaptiveSwitch Content=&quot;Follow the current platform&quot; IsChecked=&quot;True&quot; /&gt;&#10;&lt;md:MdAdaptiveSwitch Platform=&quot;Cupertino&quot; Content=&quot;Cupertino-inspired switch&quot; /&gt;&#10;&lt;md:MdAdaptiveProgressIndicator Platform=&quot;Material&quot; Value=&quot;0&quot; IsIndeterminate=&quot;False&quot; Size=&quot;36&quot; /&gt;" />
       </StackPanel>
     </StackPanel>
   </md:MdScrollViewer>

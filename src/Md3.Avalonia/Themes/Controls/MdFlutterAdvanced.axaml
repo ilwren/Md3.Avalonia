@@ -466,6 +466,13 @@
   <ControlTheme x:Key="{x:Type md:MdAdaptiveProgressIndicator}" TargetType="md:MdAdaptiveProgressIndicator">
     <Setter Property="Template"><ControlTemplate TargetType="md:MdAdaptiveProgressIndicator"><md:MdCircularProgressIndicator Size="{TemplateBinding Size}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" Value="{TemplateBinding Value}" IsIndeterminate="{TemplateBinding IsIndeterminate}" /></ControlTemplate></Setter>
     <Style Selector="^:cupertino /template/ md|MdCircularProgressIndicator"><Setter Property="StrokeThickness" Value="3" /><Setter Property="TrackBrush" Value="Transparent" /></Style>
+    <Style Selector="^:cupertino:indeterminate">
+      <Setter Property="Template">
+        <ControlTemplate TargetType="md:MdAdaptiveProgressIndicator">
+          <md:MdCupertinoActivityIndicator Size="{TemplateBinding Size}" HorizontalAlignment="Center" VerticalAlignment="Center" StrokeBrush="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+        </ControlTemplate>
+      </Setter>
+    </Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type md:MdHero}" TargetType="md:MdHero"><Setter Property="Template"><ControlTemplate TargetType="md:MdHero"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /></ControlTemplate></Setter></ControlTheme>
   <ControlTheme x:Key="{x:Type md:MdFocusTraversalGroup}" TargetType="md:MdFocusTraversalGroup">

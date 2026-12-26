@@ -1453,8 +1453,17 @@ Cupertino-inspired track and thumb on iOS and macOS, and Material elsewhere. The
 visual keeps a 48-DIP-high interactive target, follows the inherited motion scheme and uses Material
 theme colors. It retains Avalonia toggle, command, keyboard and automation behavior. It is not a
 native platform control and does not claim iOS or Flutter pixel/gesture parity. `ShowIcons` applies
-to the Material presentation only. The separate `MdAdaptiveProgressIndicator` still uses a Material
-ring even when Cupertino is selected; a Cupertino activity indicator is not implemented.
+to the Material presentation only.
+
+`MdAdaptiveProgressIndicator` defaults to indeterminate. Automatic selects Cupertino on iOS and macOS,
+Material elsewhere; `Platform` can override it. Cupertino indeterminate progress draws a 12-spoke
+activity indicator using the Material primary color. Determinate progress (`IsIndeterminate="False"`)
+retains the numeric ring and honors `Minimum`, `Maximum`, and `Value`. Standard/Expressive motion
+animates the activity indicator; Reduced/None keeps a static indicator. It stops while detached,
+hidden or disabled. The wrapper exposes one progress automation node: a read-only range when
+determinate, and a localized loading status without a numeric range when indeterminate. Set an
+accessible name or item status for the operation. This is an Avalonia approximation, not a native
+Apple widget or a pixel-exact Flutter/iOS implementation.
 
 ## Integer wheel picker (Extra)
 

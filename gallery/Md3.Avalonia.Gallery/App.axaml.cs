@@ -149,6 +149,18 @@ public partial class App : Application
                 ?? throw new InvalidOperationException("Cupertino-inspired switch is missing.");
             if (!adaptive.GetVisualDescendants().OfType<Border>().Any(border => border.Name == "PART_CupertinoTrack"))
                 throw new InvalidOperationException("Cupertino-inspired switch template is missing.");
+            var progress = adaptivePage.FindControl<MdAdaptiveProgressIndicator>("CupertinoActivityPreview")
+                ?? throw new InvalidOperationException("Cupertino activity preview is missing.");
+            if (!progress.GetVisualDescendants().OfType<MdCupertinoActivityIndicator>().Any())
+                throw new InvalidOperationException("Cupertino activity template is missing.");
+            var progressPeer = ControlAutomationPeer.CreatePeerForElement(progress);
+            if (progressPeer.GetProvider<IRangeValueProvider>() is not null)
+                throw new InvalidOperationException("Indeterminate progress must not expose a numeric range.");
+            progress.IsIndeterminate = false;
+            window.UpdateLayout();
+            if (progressPeer.GetProvider<IRangeValueProvider>() is null)
+                throw new InvalidOperationException("Determinate progress range is missing.");
+            progress.IsIndeterminate = true;
             var toggle = ControlAutomationPeer.CreatePeerForElement(adaptive).GetProvider<IToggleProvider>()
                 ?? throw new InvalidOperationException("Adaptive switch toggle automation is missing.");
             var before = adaptive.IsChecked;

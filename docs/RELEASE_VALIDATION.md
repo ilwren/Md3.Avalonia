@@ -99,3 +99,11 @@ Do not mark an item complete without recording device/OS, assistive technology v
 ## Embedded official font gate
 
 The repository contains the complete Google Material Symbols Rounded variable TTF and a real-outline Lite subset. `scripts/verify-fonts.py` pins upstream commit `737e3324305806514d7909874fa1818ae1808232`, the full-font SHA-256, the deterministic Lite SHA-256, required variable-font tables, and minimum glyph counts. CI and both packaging scripts run this check; missing, placeholder, or substituted fonts fail before compilation. Both icon packages embed the applicable font and Apache-2.0 license. No look-alike Unicode fallback is used.
+
+### Adaptive progress device checks
+
+Validate the Cupertino-inspired indeterminate spokes on actual iOS/macOS and the Material fallback
+on other platforms, including theme contrast, size, reduced motion, hide/show and reattachment.
+Switch to determinate mode and verify the numeric value and ring; with screen readers check that
+indeterminate loading has no misleading numeric value and determinate progress is announced.
+This is an Avalonia approximation, not a native Apple widget or pixel-exact Flutter rendering.
