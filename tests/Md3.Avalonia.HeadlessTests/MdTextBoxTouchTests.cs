@@ -217,6 +217,10 @@ public sealed class MdTextBoxTouchTests
         var pointerId = typeof(RawPointerEventArgs).GetProperty("RawPointerId", flags)
             ?? throw new InvalidOperationException("headless raw pointer identifier is unavailable");
         var id = Interlocked.Increment(ref s_pointerId);
+        Flush();
+        var hit = window.InputHitTest(start);
+        Assert.True(hit is Visual visual && visual.GetSelfAndVisualAncestors().OfType<MdTextBox>().Any(),
+            $"touch start {start} must hit the field; hit={hit}");
 
         void Send(RawPointerEventType type, Point point)
         {
@@ -224,7 +228,7 @@ public sealed class MdTextBoxTouchTests
                 type, point, type == RawPointerEventType.TouchEnd ? RawInputModifiers.None : RawInputModifiers.LeftMouseButton]);
             pointerId.SetValue(raw, id);
             input.DynamicInvoke(raw);
-            Dispatcher.UIThread.RunJobs();
+            Flush();
         }
 
         Send(RawPointerEventType.TouchBegin, start);
@@ -239,6 +243,18 @@ public sealed class MdTextBoxTouchTests
             }
         }
         Send(RawPointerEventType.TouchEnd, end);
+    }
+
+    private static void Flush()
+    {
+        // Match the headless mouse/keyboard helpers: hit testing uses the compositor scene, so
+        // dispatcher jobs alone do not necessarily publish the latest layout before raw input.
+        for (var i = 0; i < 10; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+        }
+        Dispatcher.UIThread.RunJobs();
     }
 
     private sealed record Host(Window Window, MdTextBox Box, TextPresenter Presenter, ScrollViewer ScrollViewer) : IDisposable
@@ -260,7 +276,7 @@ public sealed class MdTextBoxTouchTests
             }
         };
         window.Show();
-        Dispatcher.UIThread.RunJobs();
+        Flush();
 
         var presenter = box.GetVisualDescendants().OfType<TextPresenter>().Single(control => control.Name == "PART_TextPresenter");
         var viewer = box.GetVisualDescendants().OfType<ScrollViewer>().Single(control => control.Name == "PART_ScrollViewer");

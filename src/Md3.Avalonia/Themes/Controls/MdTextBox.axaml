@@ -91,7 +91,7 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="md:MdTextBox">
         <DataValidationErrors>
-          <Grid x:Name="PART_Root" RowDefinitions="Auto,Auto">
+          <Grid x:Name="PART_Root" RowDefinitions="Auto,Auto" VerticalAlignment="Top">
             <Border x:Name="PART_Container"
                     MinWidth="{TemplateBinding MinWidth}"
                     MinHeight="{TemplateBinding MinHeight}"
@@ -309,6 +309,9 @@
          natural height and supporting text immediately below the container. -->
     <Style Selector="^:multiline">
       <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="^:multiline /template/ Grid#PART_Root">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
     </Style>
     <Style Selector="^:multiline /template/ Grid#PART_InputRow">
       <Setter Property="VerticalAlignment" Value="Stretch" />
