@@ -12,7 +12,7 @@
         <Panel>
           <Border x:Name="PART_TransparencyFallback" IsHitTestVisible="False" />
           <Border Background="{TemplateBinding Background}">
-            <VisualLayerManager x:Name="PART_VisualLayerManager">
+            <VisualLayerManager x:Name="PART_VisualLayerManager" EnableTextSelectorLayer="True">
               <ContentPresenter x:Name="PART_ContentPresenter"
                                 Margin="{TemplateBinding Padding}"
                                 HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -38,7 +38,7 @@
           <Border x:Name="PART_TransparencyFallback" IsHitTestVisible="False" />
           <Border Background="{TemplateBinding Background}" IsHitTestVisible="False" />
           <Panel Margin="{TemplateBinding WindowDecorationMargin}" Background="Transparent" />
-          <VisualLayerManager x:Name="PART_VisualLayerManager">
+          <VisualLayerManager x:Name="PART_VisualLayerManager" EnableTextSelectorLayer="True">
             <ContentPresenter x:Name="PART_ContentPresenter"
                               Margin="{TemplateBinding Padding}"
                               HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
@@ -64,7 +64,7 @@
         <LayoutTransformControl LayoutTransform="{TemplateBinding Transform}">
           <Panel>
             <Border x:Name="PART_TransparencyFallback" IsHitTestVisible="False" />
-            <VisualLayerManager x:Name="PART_VisualLayerManager">
+            <VisualLayerManager x:Name="PART_VisualLayerManager" EnableTextSelectorLayer="True">
               <ContentPresenter x:Name="PART_ContentPresenter"
                                 Padding="{TemplateBinding Padding}"
                                 Background="{TemplateBinding Background}"
@@ -84,7 +84,7 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="OverlayPopupHost">
         <LayoutTransformControl LayoutTransform="{TemplateBinding Transform}">
-          <VisualLayerManager x:Name="PART_VisualLayerManager">
+          <VisualLayerManager x:Name="PART_VisualLayerManager" EnableTextSelectorLayer="True">
             <ContentPresenter x:Name="PART_ContentPresenter"
                               Padding="{TemplateBinding Padding}"
                               Background="{TemplateBinding Background}"

@@ -29,6 +29,38 @@
     <Setter Property="Template"><ControlTemplate TargetType="Separator"><Border Height="1" Margin="{TemplateBinding Margin}" Background="{TemplateBinding Background}" /></ControlTemplate></Setter>
   </ControlTheme>
 
+  <!-- Avalonia creates native TextSelectionHandle controls for touch editing. MaterialTheme is
+       standalone, so it must provide their required indicator and a full touch hit target. -->
+  <ControlTheme x:Key="{x:Type TextSelectionHandle}" TargetType="TextSelectionHandle">
+    <Setter Property="Width" Value="32" />
+    <Setter Property="Height" Value="42" />
+    <Setter Property="Cursor" Value="Arrow" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent">
+          <Border x:Name="PART_HandleShape" Width="28" Height="28" HorizontalAlignment="Left" VerticalAlignment="Top"
+                  Background="{DynamicResource Md.Sys.Color.Primary.Brush}" CornerRadius="0,14,14,14" />
+          <Grid x:Name="PART_CaretShape" Width="28" Height="36" HorizontalAlignment="Center" VerticalAlignment="Top" IsVisible="False">
+            <Path Data="M14,0 L28,14 L0,14 Z" Fill="{DynamicResource Md.Sys.Color.Primary.Brush}" VerticalAlignment="Top" />
+            <Ellipse Width="28" Height="28" Margin="0,8,0,0" VerticalAlignment="Top"
+                     Fill="{DynamicResource Md.Sys.Color.Primary.Brush}" />
+          </Grid>
+          <Border x:Name="PART_Indicator" Width="1" Height="5" HorizontalAlignment="Center" VerticalAlignment="Top"
+                  Background="Transparent" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:start /template/ Border#PART_HandleShape">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="CornerRadius" Value="14,0,14,14" />
+    </Style>
+    <Style Selector="^:caret /template/ Border#PART_HandleShape"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:caret /template/ Grid#PART_CaretShape"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:end /template/ Border#PART_Indicator"><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+    <Style Selector="^:start /template/ Border#PART_Indicator"><Setter Property="HorizontalAlignment" Value="Right" /></Style>
+  </ControlTheme>
+
   <ControlTheme x:Key="{x:Type md:MdTextBox}"
                 TargetType="md:MdTextBox">
     <Setter Property="Background" Value="{DynamicResource Md.Sys.Color.SurfaceContainerHighest.Brush}" />
@@ -59,7 +91,7 @@
     <Setter Property="Template">
       <ControlTemplate TargetType="md:MdTextBox">
         <DataValidationErrors>
-          <StackPanel>
+          <Grid x:Name="PART_Root" RowDefinitions="Auto,Auto">
             <Border x:Name="PART_Container"
                     MinWidth="{TemplateBinding MinWidth}"
                     MinHeight="{TemplateBinding MinHeight}"
@@ -224,7 +256,8 @@
                                            SelectedIcon="{DynamicResource Md.Icon.VisibilityOff}"
                                            Size="ExtraSmall"
                                            Variant="Standard"
-                                           IsChecked="{TemplateBinding RevealPassword, Mode=TwoWay}"
+                                           Focusable="False"
+                                           IsChecked="{TemplateBinding RevealPassword}"
                                            IsVisible="False" />
                   </StackPanel>
                 </Grid>
@@ -239,6 +272,7 @@
             </Border>
 
             <Grid x:Name="PART_SupportingRow"
+                  Grid.Row="1"
                   Margin="{DynamicResource Md.Comp.TextField.Supporting.Row.Margin}"
                   ColumnDefinitions="*,Auto"
                   ColumnSpacing="{DynamicResource Md.Comp.TextField.Supporting.BetweenSpace}"
@@ -265,10 +299,20 @@
                          IsVisible="False"
                          Text="{TemplateBinding CharacterCounterText}" />
             </Grid>
-          </StackPanel>
+          </Grid>
         </DataValidationErrors>
       </ControlTemplate>
     </Setter>
+
+    <!-- A multiline field with an explicit height must constrain its viewport rather than
+         measuring all lines in an infinite StackPanel row. Single-line fields keep their
+         natural height and supporting text immediately below the container. -->
+    <Style Selector="^:multiline">
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="^:multiline /template/ Grid#PART_InputRow">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
 
     <!-- Variants -->
     <Style Selector="^:filled">
@@ -378,7 +422,7 @@
       <Setter Property="Margin" Value="{DynamicResource Md.Comp.TextField.Input.FloatingMargin}" />
     </Style>
     <Style Selector="^:multiline:has-label /template/ Grid#PART_InputRow">
-      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
       <Setter Property="Margin" Value="0,28,0,0" />
     </Style>
 
