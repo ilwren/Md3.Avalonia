@@ -8,6 +8,7 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Input.Raw;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -51,6 +52,9 @@ public sealed class MdTextBoxTouchTests
         host.Box.Focus();
         Dispatcher.UIThread.RunJobs();
         var menu = host.Box.ContextMenu!;
+        var holdingObserved = false;
+        host.Box.AddHandler(InputElement.HoldingEvent, (_, _) => holdingObserved = true,
+            RoutingStrategies.Bubble, handledEventsToo: true);
         Assert.False(menu.IsOpen);
 
         var point = GlyphPoint(host, 12, 0.2);
@@ -61,9 +65,14 @@ public sealed class MdTextBoxTouchTests
             {
                 Thread.Sleep(20);
                 AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+                // RunJobs only promotes elapsed timers after executing a queued operation.
+                Dispatcher.UIThread.Post(static () => { }, DispatcherPriority.Background);
                 Dispatcher.UIThread.RunJobs();
             }
-            Assert.True(menu.IsOpen, "holding a word must open the Material editing menu on the first hold");
+            var visibleHandles = host.Window.GetVisualDescendants().OfType<TextSelectionHandle>()
+                .Count(control => control.IsEffectivelyVisible);
+            Assert.True(menu.IsOpen,
+                $"holding a word must open the Material editing menu on the first hold; holding={holdingObserved}, selection=[{host.Box.SelectionStart},{host.Box.SelectionEnd}], visible handles={visibleHandles}");
         });
 
         Assert.NotEqual(host.Box.SelectionStart, host.Box.SelectionEnd);
