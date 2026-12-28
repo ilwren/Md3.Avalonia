@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Threading;
 using Avalonia;
 using Avalonia.Controls;
@@ -201,19 +202,28 @@ public sealed class MdTextBoxTouchTests
     private static void Touch(Window window, Point start, Point end, Action? afterPress = null)
     {
         var platform = window.PlatformImpl ?? throw new InvalidOperationException("headless platform is unavailable");
-        var input = platform.Input ?? throw new InvalidOperationException("headless input is unavailable");
-        var root = platform.GetType().GetProperty("InputRoot")?.GetValue(platform) as IInputRoot
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        // The headless package exposes mouse/keyboard helpers, but not touch. Avalonia marks the raw
+        // input plumbing as private API, so reference assemblies omit its members; use runtime reflection.
+        var input = platform.GetType().GetProperty("Input", flags)?.GetValue(platform) as Delegate
+            ?? throw new InvalidOperationException("headless input is unavailable");
+        var root = platform.GetType().GetProperty("InputRoot", flags)?.GetValue(platform) as IInputRoot
             ?? throw new InvalidOperationException("headless input root is unavailable");
-        using var device = new TouchDevice();
+        var device = Activator.CreateInstance(typeof(TouchDevice), nonPublic: true)
+            ?? throw new InvalidOperationException("headless touch device is unavailable");
+        using var deviceLifetime = (IDisposable)device;
+        var constructor = typeof(RawPointerEventArgs).GetConstructors(flags)
+            .Single(candidate => candidate.GetParameters().Length == 6 && candidate.GetParameters()[4].ParameterType == typeof(Point));
+        var pointerId = typeof(RawPointerEventArgs).GetProperty("RawPointerId", flags)
+            ?? throw new InvalidOperationException("headless raw pointer identifier is unavailable");
         var id = Interlocked.Increment(ref s_pointerId);
 
         void Send(RawPointerEventType type, Point point)
         {
-            input(new RawPointerEventArgs(device, unchecked((ulong)Interlocked.Add(ref s_timestamp, 16)), root,
-                type, point, type == RawPointerEventType.TouchEnd ? RawInputModifiers.None : RawInputModifiers.LeftMouseButton)
-            {
-                RawPointerId = id
-            });
+            var raw = constructor.Invoke([device, unchecked((ulong)Interlocked.Add(ref s_timestamp, 16)), root,
+                type, point, type == RawPointerEventType.TouchEnd ? RawInputModifiers.None : RawInputModifiers.LeftMouseButton]);
+            pointerId.SetValue(raw, id);
+            input.DynamicInvoke(raw);
             Dispatcher.UIThread.RunJobs();
         }
 
