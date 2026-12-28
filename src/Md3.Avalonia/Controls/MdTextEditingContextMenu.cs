@@ -103,7 +103,7 @@ internal static class MdTextEditingContextMenu
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
         textBox.DetachedFromVisualTree += (_, _) => lastTouch = null;
 
-        textBox.AddHandler(InputElement.ContextRequestedEvent, (_, args) =>
+        textBox.AddHandler(InputElement.ContextRequestedEvent, (sender, args) =>
         {
             if (args.Handled || args.TryGetPosition(null, out _) || lastTouch is null ||
                 textBox.ContextFlyout is not PopupFlyoutBase { Placement: PlacementMode.Custom } flyout ||

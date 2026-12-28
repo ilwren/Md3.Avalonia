@@ -433,7 +433,8 @@ internal static class GalleryLocalization
         ["Horizontal"]="水平",
         // Gallery refactor: API notes and the prose they replaced.
         ["Filled and outlined Material text fields with floating labels, supporting and error text, affixes and the localized editing menu."]="填充与描边两种 Material 文本字段，包含浮动标签、辅助与错误文本、前置/后置内容以及本地化的编辑菜单。",
-        ["MdTextBox is a TextBox, so Text, SelectionStart, CaretIndex and the text-input events are Avalonia's own. The Material additions are the floating label, the variant and the supporting/error rows; right-click any editable field to see the editing menu."]="MdTextBox 就是 TextBox，Text、SelectionStart、CaretIndex 与文本输入事件均为 Avalonia 原生。Material 增加的是浮动标签、变体以及辅助/错误行；右键任意可编辑字段即可看到编辑菜单。",
+        ["MdTextBox is a TextBox, so Text, SelectionStart, CaretIndex and the text-input events are Avalonia's own. The Material additions include the floating label, supporting/error rows and PasswordRevealMode (Temporary by default). Right-click or long-press an editable field to see the editing menu."]="MdTextBox 就是 TextBox，Text、SelectionStart、CaretIndex 与文本输入事件均为 Avalonia 原生。Material 增加了浮动标签、辅助/错误行及 PasswordRevealMode（默认 Temporary）。右键或长按任意可编辑字段即可看到编辑菜单。",
+        ["Long text and touch"]="长文本与触摸", ["Password (temporary)"]="密码（临时显示）", ["Password (persistent)"]="密码（持续显示）",
         ["Elevated, filled and outlined cards group related content and actions."]="高架、填充与描边卡片用于对相关内容与操作进行分组。",
         ["Variant selects the surface role and whether elevation or an outline marks the boundary; padding and corner radius come from the shape tokens, so a card follows the theme's light and dark variants without local brushes."]="Variant 决定表面角色以及用高程还是描边标示边界；内边距与圆角取自形状 token，因此卡片无需局部画刷即可跟随明暗变体。",
         ["API surface"]="API 说明",
