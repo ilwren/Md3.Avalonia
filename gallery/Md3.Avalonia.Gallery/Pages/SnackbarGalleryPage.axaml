@@ -20,7 +20,6 @@
                         Members="IsOpen, Content, TextWrapping, ActionContent, ActionCommand, Duration, IsDismissible, Show(), Dismiss(), ActionInvoked, Dismissed, IMdSnackbarService">
           <gallery:ApiNotes.Notes>
             <TextBlock Classes="body" TextWrapping="Wrap" Text="Duration times the message out; a zero duration waits for the action or the close affordance instead. Create one MdSnackbarService at the composition root, assign it to the visual MdSnackbarHost and inject the same instance as IMdSnackbarService into view models - an unattached MdSnackbar control cannot render." />
-            <TextBlock Classes="body" TextWrapping="Wrap" Text="Set TextWrapping to Wrap to let long messages flow onto multiple lines instead of being clipped; it defaults to NoWrap." />
           </gallery:ApiNotes.Notes>
         </gallery:ApiNotes>
         <gallery:CodeExample
