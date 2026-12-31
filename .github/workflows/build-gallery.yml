@@ -4,7 +4,8 @@ on:
   push:
     branches:
       - main
-      - 'arena/**'
+  # Arena branches are validated by pull_request (or workflow_dispatch before opening a PR).
+  # Running a second Gallery workflow on push competes for the same scarce Intel macOS runner.
   pull_request:
     branches:
       - main
@@ -13,16 +14,21 @@ on:
 jobs:
   build-desktop:
     name: Build Desktop Gallery (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         include:
           - os: ubuntu-latest
+            runner: ubuntu-latest
             rid: linux-x64
           - os: windows-latest
+            runner: windows-latest
             rid: win-x64
+          # Keep the existing check name; its osx-x64 artifact uses the matching Intel runner
+          # instead of macos-latest (arm64), which repeatedly failed runner acquisition.
           - os: macos-latest
+            runner: macos-15-intel
             rid: osx-x64
 
     steps:

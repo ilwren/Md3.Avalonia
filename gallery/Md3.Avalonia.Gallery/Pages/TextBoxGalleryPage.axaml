@@ -15,9 +15,9 @@
                    Text="Filled and outlined Material text fields with floating labels, supporting and error text, affixes and the localized editing menu." />
       </StackPanel>
 
-      <gallery:ApiNotes Control="MdTextBox" Members="Variant, Label, PlaceholderText, Text, LeadingIcon, TrailingIcon, SupportingText, IsError, ErrorText">
+      <gallery:ApiNotes Control="MdTextBox" Members="Variant, Label, PlaceholderText, Text, LeadingIcon, TrailingIcon, SupportingText, IsError, ErrorText, IsPassword, PasswordRevealMode">
         <gallery:ApiNotes.Notes>
-          <TextBlock Classes="body" TextWrapping="Wrap" Text="MdTextBox is a TextBox, so Text, SelectionStart, CaretIndex and the text-input events are Avalonia's own. The Material additions are the floating label, the variant and the supporting/error rows; right-click any editable field to see the editing menu." />
+          <TextBlock Classes="body" TextWrapping="Wrap" Text="MdTextBox is a TextBox, so Text, SelectionStart, CaretIndex and the text-input events are Avalonia's own. The Material additions include the floating label, supporting/error rows and PasswordRevealMode (Temporary by default). Right-click or long-press an editable field to see the editing menu." />
         </gallery:ApiNotes.Notes>
       </gallery:ApiNotes>
 
@@ -46,8 +46,15 @@
         <TextBlock Classes="h2" Text="Clear and password actions" />
         <WrapPanel Orientation="Horizontal">
           <md:MdTextBox Width="300" MaxWidth="320" Label="Search" Text="Material components" ShowClearButton="True" Margin="0,0,16,16" />
-          <md:MdTextBox Width="300" MaxWidth="320" Label="Password" Text="expressive-motion" IsPassword="True" Variant="Outlined" Margin="0,0,16,16" />
+          <md:MdTextBox Width="300" MaxWidth="320" Label="Password (temporary)" Text="expressive-motion" IsPassword="True" Variant="Outlined" Margin="0,0,16,16" />
+          <md:MdTextBox Width="300" MaxWidth="320" Label="Password (persistent)" Text="expressive-motion" IsPassword="True" PasswordRevealMode="Persistent" Variant="Outlined" Margin="0,0,16,16" />
         </WrapPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="12">
+        <TextBlock Classes="h2" Text="Long text and touch" />
+        <md:MdTextBox Width="300" MaxWidth="320" Height="120" Label="Notes" AcceptsReturn="True" TextWrapping="Wrap"
+                      Text="Swipe inside a long field to scroll. Tap to place the caret, or use the touch selection handle for precise editing.&#10;Additional lines stay inside the field viewport." />
       </StackPanel>
 
       <StackPanel Spacing="12">

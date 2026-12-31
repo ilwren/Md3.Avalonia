@@ -6,6 +6,7 @@ using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Md3.Avalonia.Motion;
@@ -31,6 +32,9 @@ public sealed class MdSnackbar : ContentControl
         AvaloniaProperty.Register<MdSnackbar, bool>(nameof(IsDismissible));
     public static readonly StyledProperty<TimeSpan> DurationProperty =
         AvaloniaProperty.Register<MdSnackbar, TimeSpan>(nameof(Duration), TimeSpan.FromSeconds(4));
+    /// <summary>Controls whether the message text wraps inside the snackbar. Defaults to <see cref="TextWrapping.NoWrap"/>.</summary>
+    public static readonly StyledProperty<TextWrapping> TextWrappingProperty =
+        TextBlock.TextWrappingProperty.AddOwner<MdSnackbar>();
 
     private readonly DispatcherTimer _timer;
     private readonly MdPresenceController _presence;
@@ -66,6 +70,9 @@ public sealed class MdSnackbar : ContentControl
     public object? ActionCommandParameter { get => GetValue(ActionCommandParameterProperty); set => SetValue(ActionCommandParameterProperty, value); }
     public bool IsDismissible { get => GetValue(IsDismissibleProperty); set => SetValue(IsDismissibleProperty, value); }
     public TimeSpan Duration { get => GetValue(DurationProperty); set => SetValue(DurationProperty, value); }
+
+    /// <summary>Gets or sets whether the message text wraps inside the snackbar.</summary>
+    public TextWrapping TextWrapping { get => GetValue(TextWrappingProperty); set => SetValue(TextWrappingProperty, value); }
 
     public event EventHandler? ActionInvoked;
     public event EventHandler? Dismissed;

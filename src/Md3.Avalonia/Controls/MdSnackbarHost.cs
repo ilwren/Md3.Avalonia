@@ -154,6 +154,8 @@ public sealed class MdSnackbarHost : ContentControl, IMdSnackbarService
         _snackbar.SetCurrentValue(MdSnackbar.ActionCommandParameterProperty, message.ActionCommandParameter);
         _snackbar.SetCurrentValue(MdSnackbar.IsDismissibleProperty, message.IsDismissible);
         _snackbar.SetCurrentValue(MdSnackbar.DurationProperty, message.Duration);
+        if (message.TextWrapping is { } wrapping)
+            _snackbar.SetCurrentValue(MdSnackbar.TextWrappingProperty, wrapping);
         _snackbar.Show();
     }
 

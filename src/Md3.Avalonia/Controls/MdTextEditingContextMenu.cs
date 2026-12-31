@@ -12,7 +12,7 @@ namespace Md3.Avalonia.Controls;
 /// <summary>Creates a localized Material editing menu without replacing Avalonia TextBox globally.</summary>
 internal static class MdTextEditingContextMenu
 {
-    public static void Attach(TextBox textBox)
+    public static void Attach(TextBox textBox, bool enableTouchSelectionMenu = false)
     {
         if (textBox.ContextMenu is not null) return;
 
@@ -85,6 +85,52 @@ internal static class MdTextEditingContextMenu
         };
 
         textBox.ContextMenu = menu;
+        if (!enableTouchSelectionMenu)
+            return;
+
+        // Avalonia's native selection canvas only raises its positioned context request when
+        // a PopupFlyoutBase exists. Keep the localized ContextMenu as the actual UI (also for
+        // right-click/keyboard), and use this inert flyout solely to enable the native touch route.
+        // If a caller already provided a flyout, preserve it and let the same bridge use it.
+        if (textBox.ContextFlyout is null)
+            textBox.ContextFlyout = new Flyout();
+
+        PointerEventArgs? lastTouch = null;
+        textBox.AddHandler(InputElement.PointerPressedEvent, (_, args) =>
+        {
+            if (args.Pointer.Type != PointerType.Mouse)
+                lastTouch = args;
+        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        textBox.DetachedFromVisualTree += (_, _) => lastTouch = null;
+
+        textBox.AddHandler(InputElement.ContextRequestedEvent, (sender, args) =>
+        {
+            if (args.Handled || args.TryGetPosition(null, out _) || lastTouch is null ||
+                textBox.ContextFlyout is not PopupFlyoutBase { Placement: PlacementMode.Custom } flyout ||
+                flyout.CustomPopupPlacementCallback is not { } placement ||
+                textBox.ContextMenu is not { } currentMenu)
+                return;
+
+            args.Handled = true;
+            if (currentMenu.IsOpen)
+                return;
+
+            var previousPlacement = currentMenu.Placement;
+            var previousCallback = currentMenu.CustomPopupPlacementCallback;
+            try
+            {
+                currentMenu.Placement = PlacementMode.Custom;
+                currentMenu.CustomPopupPlacementCallback = placement;
+                // The standard listener chooses Bottom for a parameterless request. Re-route with
+                // the last touch so it honors Custom placement and still runs Opening/cancellation.
+                textBox.RaiseEvent(new ContextRequestedEventArgs(lastTouch));
+            }
+            finally
+            {
+                currentMenu.Placement = previousPlacement;
+                currentMenu.CustomPopupPlacementCallback = previousCallback;
+            }
+        }, RoutingStrategies.Tunnel);
     }
 
     private static MenuItem CreateItem(Action action, KeyGesture gesture)

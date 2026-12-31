@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using Md3.Avalonia.Localization;
 using Md3.Avalonia.Motion;
 
@@ -68,6 +69,9 @@ public class MdTextBox : TextBox
     public static readonly StyledProperty<bool> IsPasswordProperty =
         AvaloniaProperty.Register<MdTextBox, bool>(nameof(IsPassword));
 
+    public static readonly StyledProperty<MdPasswordRevealMode> PasswordRevealModeProperty =
+        AvaloniaProperty.Register<MdTextBox, MdPasswordRevealMode>(nameof(PasswordRevealMode), MdPasswordRevealMode.Temporary);
+
     public static readonly StyledProperty<IBrush?> LabelBrushProperty =
         AvaloniaProperty.Register<MdTextBox, IBrush?>(nameof(LabelBrush));
 
@@ -99,12 +103,31 @@ public class MdTextBox : TextBox
     private int _characterCount;
     private string _characterCounterText = "0";
     private Button? _clearButton;
+    private ToggleButton? _passwordButton;
     private ContentPresenter? _labelPresenter;
     private TextPresenter? _textPresenter;
+    private ScrollViewer? _scrollViewer;
+    private Grid? _rootGrid;
+    private bool? _rootIsMultiline;
     private bool _generatedAutomationName;
+    private bool _preserveRevealOnFocusLoss;
+    private bool _revealResetWasCoerced;
+    private TopLevel? _passwordRoot;
+    private IPointer? _touchPointer;
+    private Point _touchStart;
+    private bool _touchDragging;
 
     static MdTextBox()
     {
+        RevealPasswordProperty.OverrideMetadata<MdTextBox>(new StyledPropertyMetadata<bool>(coerce: (sender, value) =>
+        {
+            if (sender is MdTextBox { _preserveRevealOnFocusLoss: true } control && !value)
+            {
+                control._revealResetWasCoerced = true;
+                return true;
+            }
+            return value;
+        }));
         VariantProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateVariantPseudoClasses());
         LabelProperty.Changed.AddClassHandler<MdTextBox>((control, _) => { control.UpdateContentPseudoClasses(); control.UpdateAccessibility(); });
         SupportingTextProperty.Changed.AddClassHandler<MdTextBox>((control, _) => { control.UpdateContentPseudoClasses(); control.UpdateAccessibility(); });
@@ -117,6 +140,8 @@ public class MdTextBox : TextBox
         ShowCharacterCounterProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateCounterPseudoClass());
         ShowClearButtonProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateContentPseudoClasses());
         IsPasswordProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdatePasswordState());
+        PasswordRevealModeProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateRevealMode());
+        RevealPasswordProperty.Changed.AddClassHandler<MdTextBox>((control, change) => control.OnRevealPasswordChanged(change));
         AcceptsReturnProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateContentPseudoClasses());
         TextProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateCharacterCounter());
         MaxLengthProperty.Changed.AddClassHandler<MdTextBox>((control, _) => control.UpdateCharacterCounter());
@@ -134,7 +159,8 @@ public class MdTextBox : TextBox
         UpdateCharacterCounter();
         AutomationProperties.SetLiveSetting(this, AutomationLiveSetting.Assertive);
         UpdateAccessibility();
-        MdTextEditingContextMenu.Attach(this);
+        AddHandler(PointerMovedEvent, OnTouchPointerMovedTunnel, RoutingStrategies.Tunnel, handledEventsToo: true);
+        MdTextEditingContextMenu.Attach(this, enableTouchSelectionMenu: true);
     }
 
     public MdTextBoxVariant Variant
@@ -215,6 +241,16 @@ public class MdTextBox : TextBox
         set => SetValue(IsPasswordProperty, value);
     }
 
+    /// <summary>
+    /// Controls whether revealing a password is temporary (hidden on focus loss or an outside
+    /// press) or persistent until the reveal action is clicked again. Defaults to temporary.
+    /// </summary>
+    public MdPasswordRevealMode PasswordRevealMode
+    {
+        get => GetValue(PasswordRevealModeProperty);
+        set => SetValue(PasswordRevealModeProperty, value);
+    }
+
     public IBrush? LabelBrush
     {
         get => GetValue(LabelBrushProperty);
@@ -269,15 +305,28 @@ public class MdTextBox : TextBox
         {
             _clearButton.Click -= OnClearButtonClick;
         }
+        if (_passwordButton is not null)
+        {
+            _passwordButton.Click -= OnPasswordButtonClick;
+        }
 
         base.OnApplyTemplate(e);
         _clearButton = e.NameScope.Find<Button>("PART_ClearButton");
+        _passwordButton = e.NameScope.Find<ToggleButton>("PART_PasswordButton");
         _labelPresenter = e.NameScope.Find<ContentPresenter>("PART_Label");
         _textPresenter = e.NameScope.Find<TextPresenter>("PART_TextPresenter");
+        _scrollViewer = e.NameScope.Find<ScrollViewer>("PART_ScrollViewer");
+        _rootGrid = e.NameScope.Find<Grid>("PART_Root");
+        _rootIsMultiline = null;
         if (_clearButton is not null)
         {
             _clearButton.Click += OnClearButtonClick;
         }
+        if (_passwordButton is not null)
+        {
+            _passwordButton.Click += OnPasswordButtonClick;
+        }
+        UpdateRootLayout();
         UpdateMotion();
     }
 
@@ -286,22 +335,71 @@ public class MdTextBox : TextBox
     // the fact instead of overriding the core's pointer pipeline.
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
+        if (e.Pointer.Type == PointerType.Touch && e.Pointer.IsPrimary &&
+            e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
+        {
+            _touchPointer = e.Pointer;
+            _touchStart = e.GetPosition(this);
+            _touchDragging = false;
+        }
+
         base.OnPointerPressed(e);
         MdWordSelectionGuard.CorrectAfterPress(this, e, _textPresenter);
         MdTextCaretSynchronizer.CopyCollapsedPresenterCaretToTextBox(this, _textPresenter);
     }
 
+    private void OnTouchPointerMovedTunnel(object? sender, PointerEventArgs e)
+    {
+        if (e.Pointer.Type != PointerType.Touch || !ReferenceEquals(e.Pointer, _touchPointer) ||
+            SelectionStart != SelectionEnd)
+            return;
+
+        var delta = e.GetPosition(this) - _touchStart;
+        if (HasTouchScroll(delta))
+            _touchDragging = true;
+    }
+
     protected override void OnPointerMoved(PointerEventArgs e)
     {
+        // The native TextBox moves the caret (and suppresses gesture recognition) once a touch
+        // leaves its radius. In a scrollable field, let the ScrollContentPresenter recognizer
+        // own that movement, including its chaining and inertia; taps and short fields retain the
+        // native touch-caret behavior. A selection remains draggable by touch or its handles.
+        if (e.Pointer.Type == PointerType.Touch && ReferenceEquals(e.Pointer, _touchPointer) &&
+            _touchDragging && HasTouchScroll() && SelectionStart == SelectionEnd)
+            return;
+
         base.OnPointerMoved(e);
         MdWordSelectionGuard.ExtendDuringMove(this, e, _textPresenter);
     }
 
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
-        base.OnPointerReleased(e);
+        var wasTouchScroll = e.Pointer.Type == PointerType.Touch && ReferenceEquals(e.Pointer, _touchPointer) &&
+            _touchDragging && HasTouchScroll() && SelectionStart == SelectionEnd;
+        if (ReferenceEquals(e.Pointer, _touchPointer))
+        {
+            _touchPointer = null;
+            _touchDragging = false;
+        }
+
+        if (!wasTouchScroll)
+            base.OnPointerReleased(e);
         MdWordSelectionGuard.ClearOnRelease(this, e);
-        MdTextCaretSynchronizer.CopyCollapsedPresenterCaretToTextBox(this, _textPresenter);
+        if (!wasTouchScroll)
+            MdTextCaretSynchronizer.CopyCollapsedPresenterCaretToTextBox(this, _textPresenter);
+    }
+
+    private bool HasTouchScroll(Vector? delta = null)
+    {
+        if (_scrollViewer is not { } viewer)
+            return false;
+
+        var maximum = viewer.ScrollBarMaximum;
+        return (viewer.HorizontalScrollBarVisibility != ScrollBarVisibility.Disabled && maximum.X > 0.5 &&
+                (delta is null || Math.Abs(delta.Value.X) > 5)) ||
+               (viewer.VerticalScrollBarVisibility != ScrollBarVisibility.Disabled && maximum.Y > 0.5 &&
+                (delta is null || Math.Abs(delta.Value.Y) > 5));
     }
 
     protected override void OnTextInput(TextInputEventArgs e)
@@ -329,6 +427,74 @@ public class MdTextBox : TextBox
         e.Handled = true;
     }
 
+    private void OnPasswordButtonClick(object? sender, RoutedEventArgs e)
+    {
+        if (!IsPassword || _passwordButton is null)
+            return;
+
+        SetCurrentValue(RevealPasswordProperty, !RevealPassword);
+        e.Handled = true;
+    }
+
+    private void OnRevealPasswordChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        if (_passwordButton is not null && _passwordButton.IsChecked != change.GetNewValue<bool>())
+            _passwordButton.SetCurrentValue(ToggleButton.IsCheckedProperty, change.GetNewValue<bool>());
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _passwordRoot = TopLevel.GetTopLevel(this);
+        _passwordRoot?.AddHandler(PointerPressedEvent, OnRootPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        _passwordRoot?.RemoveHandler(PointerPressedEvent, OnRootPointerPressed);
+        _passwordRoot = null;
+        _touchPointer = null;
+        _touchDragging = false;
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    private void OnRootPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (IsPassword && PasswordRevealMode == MdPasswordRevealMode.Temporary && RevealPassword &&
+            e.Source is Visual source && source != this && !this.IsVisualAncestorOf(source) &&
+            !(IsFocused && source.GetSelfAndVisualAncestors().OfType<TextSelectionHandle>().Any()))
+            SetCurrentValue(RevealPasswordProperty, false);
+    }
+
+    protected override void OnLostFocus(FocusChangedEventArgs e)
+    {
+        // Avalonia resets RevealPassword unconditionally in its lost-focus handler. Coerce only
+        // that native write so bindings and the presenter never observe a transient false value;
+        // the rest of the native selection/IME cleanup still runs normally.
+        _preserveRevealOnFocusLoss = IsPassword && PasswordRevealMode == MdPasswordRevealMode.Persistent && RevealPassword;
+        _revealResetWasCoerced = false;
+        try
+        {
+            base.OnLostFocus(e);
+        }
+        finally
+        {
+            _preserveRevealOnFocusLoss = false;
+            if (_revealResetWasCoerced)
+            {
+                _revealResetWasCoerced = false;
+                // Keep Avalonia's uncoerced value aligned too, for a later explicit CoerceValue.
+                SetCurrentValue(RevealPasswordProperty, true);
+            }
+        }
+    }
+
+    private void UpdateRevealMode()
+    {
+        if (IsPassword && PasswordRevealMode == MdPasswordRevealMode.Temporary && !IsFocused)
+            SetCurrentValue(RevealPasswordProperty, false);
+    }
+
     private void UpdateVariantPseudoClasses()
     {
         var isOutlined = Variant == MdTextBoxVariant.Outlined;
@@ -350,6 +516,16 @@ public class MdTextBox : TextBox
         PseudoClasses.Set(":show-clear-button", ShowClearButton);
         PseudoClasses.Set(":has-end-action", TrailingIcon is not null || ShowClearButton || IsPassword);
         PseudoClasses.Set(":multiline", AcceptsReturn);
+        UpdateRootLayout();
+    }
+
+    private void UpdateRootLayout()
+    {
+        if (_rootGrid is null || _rootIsMultiline == AcceptsReturn)
+            return;
+
+        _rootGrid.RowDefinitions = new RowDefinitions(AcceptsReturn ? "*,Auto" : "Auto,Auto");
+        _rootIsMultiline = AcceptsReturn;
     }
 
     private void UpdatePasswordState()

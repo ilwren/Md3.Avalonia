@@ -388,6 +388,115 @@ public sealed class MdDialogAndSnackbarHostTests
         }
     }
 
+    [AvaloniaFact]
+    public void Snackbar_TextWrapping_Defaults_To_NoWrap()
+    {
+        var service = new MdSnackbarService();
+        var host = new MdSnackbarHost { Service = service };
+        MdMotion.SetScheme(host, MdMotionScheme.None);
+        var window = new Window { Width = 640, Height = 480, Content = host };
+        window.Show();
+        try
+        {
+            service.Show(new MdSnackbarMessage("Default wrapping"));
+            Dispatcher.UIThread.RunJobs();
+
+            var snackbar = host.GetVisualDescendants().OfType<MdSnackbar>().Single();
+            Assert.Equal(TextWrapping.NoWrap, snackbar.TextWrapping);
+            var presenter = MessagePresenter(snackbar, "Default wrapping");
+            Assert.Equal(TextWrapping.NoWrap, presenter.TextWrapping);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void Snackbar_TextWrapping_Wrap_Flows_From_Snackbar_To_ContentPresenter()
+    {
+        var service = new MdSnackbarService();
+        var host = new MdSnackbarHost { Service = service };
+        MdMotion.SetScheme(host, MdMotionScheme.None);
+        var window = new Window { Width = 640, Height = 480, Content = host };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var snackbar = host.GetVisualDescendants().OfType<MdSnackbar>().Single();
+            snackbar.TextWrapping = TextWrapping.Wrap;
+
+            service.Show(new MdSnackbarMessage("Long message that wraps"));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(TextWrapping.Wrap, snackbar.TextWrapping);
+            Assert.Equal(TextWrapping.Wrap, MessagePresenter(snackbar, "Long message that wraps").TextWrapping);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SnackbarMessage_TextWrapping_Overrides_Snackbar_Setting()
+    {
+        var service = new MdSnackbarService();
+        var host = new MdSnackbarHost { Service = service };
+        MdMotion.SetScheme(host, MdMotionScheme.None);
+        var window = new Window { Width = 640, Height = 480, Content = host };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var snackbar = host.GetVisualDescendants().OfType<MdSnackbar>().Single();
+            snackbar.TextWrapping = TextWrapping.NoWrap;
+
+            service.Show(new MdSnackbarMessage("Message-level wrap")
+            {
+                TextWrapping = TextWrapping.Wrap
+            });
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(TextWrapping.Wrap, snackbar.TextWrapping);
+            Assert.Equal(TextWrapping.Wrap, MessagePresenter(snackbar, "Message-level wrap").TextWrapping);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    [AvaloniaFact]
+    public void SnackbarMessage_Without_TextWrapping_Keeps_Snackbar_Setting()
+    {
+        var service = new MdSnackbarService();
+        var host = new MdSnackbarHost { Service = service };
+        MdMotion.SetScheme(host, MdMotionScheme.None);
+        var window = new Window { Width = 640, Height = 480, Content = host };
+        window.Show();
+        try
+        {
+            Dispatcher.UIThread.RunJobs();
+            var snackbar = host.GetVisualDescendants().OfType<MdSnackbar>().Single();
+            snackbar.TextWrapping = TextWrapping.Wrap;
+
+            service.Show(new MdSnackbarMessage("Inherits snackbar wrap"));
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Equal(TextWrapping.Wrap, snackbar.TextWrapping);
+            Assert.Equal(TextWrapping.Wrap, MessagePresenter(snackbar, "Inherits snackbar wrap").TextWrapping);
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+
+    private static ContentPresenter MessagePresenter(MdSnackbar snackbar, string expectedContent) =>
+        snackbar.GetVisualDescendants().OfType<ContentPresenter>()
+            .Single(presenter => Equals(presenter.Content?.ToString(), expectedContent));
+
     private sealed record DeleteDialogModel(string Name);
     private sealed record RenameDialogModel(string Name);
 }

@@ -1,4 +1,5 @@
 using System.Windows.Input;
+using Avalonia.Media;
 
 namespace Md3.Avalonia.Controls;
 
@@ -28,6 +29,9 @@ public sealed class MdSnackbarMessage
 
     /// <summary>Visible duration. Set to <see cref="TimeSpan.Zero"/> to keep the message open. Messages with an action remain open regardless of this value.</summary>
     public TimeSpan Duration { get; init; } = TimeSpan.FromSeconds(4);
+
+    /// <summary>Optional override for how the message text wraps inside the snackbar. When null, the snackbar's own <see cref="MdSnackbar.TextWrapping"/> applies.</summary>
+    public TextWrapping? TextWrapping { get; init; }
 }
 
 /// <summary>Identifies how a message presented by <see cref="MdSnackbarHost"/> was closed.</summary>

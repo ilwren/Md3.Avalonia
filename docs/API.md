@@ -1412,8 +1412,11 @@ await snackbarService.ShowAsync(new MdSnackbarMessage("Draft archived")
 });
 ```
 
-`Content` is set through the constructor; `ActionContent`, `ActionCommand` and
-`ActionCommandParameter` are init-only. The result of a shown message is an `MdSnackbarResult`.
+`Content` is set through the constructor; `ActionContent`, `ActionCommand`,
+`ActionCommandParameter` and the optional `TextWrapping` override are init-only.
+`MdSnackbar.TextWrapping` defaults to `NoWrap`; set it (or the per-message
+override) to `Wrap` to let long messages flow onto multiple lines. The result of a
+shown message is an `MdSnackbarResult`.
 
 ## Motion
 
